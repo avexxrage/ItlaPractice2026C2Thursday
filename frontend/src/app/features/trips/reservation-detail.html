@@ -1,0 +1,357 @@
+<div class="page narrow">
+  <app-page-head [title]="'reservation.title' | t" [back]="backLink()" />
+
+  @if (r(); as r) {
+    <section class="hero card">
+      <app-file-image class="thumb" [key]="r.coverPhoto" [alt]="r.vehicleTitle" />
+      <div class="grow">
+        <div class="row between">
+          <app-status kind="reservation" [value]="r.status" />
+          <span class="tiny faint">#{{ r.id }}</span>
+        </div>
+        <h2 class="title">{{ r.vehicleTitle }}</h2>
+        @if (r.licensePlate) {
+          <p class="small muted">{{ 'reservation.plate' | t }}: {{ r.licensePlate }}</p>
+        }
+        <a class="small" [routerLink]="['/vehiculos', r.vehicleId]">{{ 'reservation.viewListing' | t }}</a>
+      </div>
+    </section>
+
+    <!-- Qué pasa ahora -->
+    <section class="status-note notice" [class.warning]="r.status === 'Pending'" [class.success]="r.status === 'Completed'" [class.danger]="r.status === 'Cancelled'">
+      <app-icon [name]="r.status === 'Cancelled' ? 'x' : r.status === 'Completed' ? 'check' : r.status === 'Pending' ? 'clock' : 'info'" />
+      <div class="stack-s">
+        <p class="bold">{{ 'reservation.state.' + r.status + '.' + r.role | t }}</p>
+        @if (r.status === 'Cancelled') {
+          <p class="small">
+            {{ 'reservation.cancelledBy' | t: { party: ('party.' + (r.cancelledBy ?? 'System') | t) } }}
+            @if (r.cancelledAt) {
+              · {{ r.cancelledAt | drDate: 'datetime' }}
+            }
+          </p>
+          @if (r.cancellationReason) {
+            <p class="small">"{{ r.cancellationReason }}"</p>
+          }
+          @if (r.lateCancellation) {
+            <p class="small bold">{{ 'reservation.lateCancellation' | t }}</p>
+          }
+        } @else if (r.status === 'Pending') {
+          <p class="small">{{ 'reservation.pendingHint.' + r.role | t }}</p>
+        }
+      </div>
+    </section>
+
+    <!-- Acciones -->
+    @if (primaryActions().length || has('decline') || has('message')) {
+      <section class="actions">
+        @for (a of primaryActions(); track a) {
+          <button type="button" class="btn block" [class.accent]="$first" [class.secondary]="!$first" [disabled]="working()" (click)="run(a)">
+            {{ 'reservation.action.' + a | t }}
+          </button>
+        }
+        @if (has('decline')) {
+          <button type="button" class="btn danger-outline block" [disabled]="working()" (click)="run('decline')">{{ 'reservation.action.decline' | t }}</button>
+        }
+        @if (has('message')) {
+          <button type="button" class="btn secondary block" (click)="run('message')"><app-icon name="chat" [size]="18" />{{ 'reservation.action.message' | t }}</button>
+        }
+      </section>
+    }
+
+    <section class="section">
+      <h2>{{ 'reservation.when' | t }}</h2>
+      <div class="card when">
+        <div>
+          <p class="small muted">{{ 'checkout.pickup' | t }}</p>
+          <p class="bold">{{ r.startDate | drDate: 'day' }}</p>
+          <p class="small">{{ r.startDate | drDate: 'time' }}</p>
+        </div>
+        <app-icon name="chevron-right" class="faint" />
+        <div>
+          <p class="small muted">{{ 'checkout.return' | t }}</p>
+          <p class="bold">{{ r.endDate | drDate: 'day' }}</p>
+          <p class="small">{{ r.endDate | drDate: 'time' }}</p>
+        </div>
+      </div>
+      <div class="card where">
+        <app-icon name="pin" />
+        <div class="grow">
+          <p class="small muted">{{ (r.deliveryRequested ? 'reservation.deliveryAt' : 'reservation.pickupAt') | t }}</p>
+          @if (address(); as a) {
+            <p class="bold">{{ a }}</p>
+            <p class="small muted">{{ r.city }}, {{ r.province }}</p>
+            @if (mapLink(); as link) {
+              <a class="small" [href]="link" target="_blank" rel="noopener">{{ 'reservation.openMap' | t }}</a>
+            }
+          } @else {
+            <p class="bold">{{ r.city }}, {{ r.province }}</p>
+            <p class="small muted">{{ 'reservation.addressLater' | t }}</p>
+          }
+        </div>
+      </div>
+    </section>
+
+    @if (counterpart(); as c) {
+      <section class="section">
+        <h2>{{ (isRenter() ? 'reservation.yourHost' : 'reservation.yourGuest') | t }}</h2>
+        <div class="card stack-s">
+          <p class="bold">{{ c.name }}</p>
+          @if (c.phoneNumber) {
+            <a [href]="'tel:' + c.phoneNumber" class="contact"><app-icon name="phone" [size]="16" />{{ c.phoneNumber }}</a>
+            <a [href]="whatsapp(c.phoneNumber)" target="_blank" rel="noopener" class="contact"><app-icon name="chat" [size]="16" />WhatsApp</a>
+          }
+          @if (c.email) {
+            <a [href]="'mailto:' + c.email" class="contact"><app-icon name="mail" [size]="16" />{{ c.email }}</a>
+          }
+          @if (!c.phoneNumber && !c.email) {
+            <p class="small muted">{{ 'reservation.contactLater' | t }}</p>
+          }
+          @if (r.renterReputation; as rep) {
+            <p class="small muted rep">
+              @if (rep.averageRating !== null) {
+                <span class="rating"><app-icon name="star" [size]="14" [filled]="true" />{{ rep.averageRating }}</span> ·
+              }
+              {{ 'reservation.guestTrips' | t: { count: rep.completedTrips } }}
+            </p>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="section">
+      <h2>{{ 'checkout.price' | t }}</h2>
+      <div class="card">
+        <div class="kv"><span>{{ r.dailyRate | money }} × {{ 'common.daysN' | t: { count: r.rentalDays } }}</span><span>{{ r.price.subtotal | money }}</span></div>
+        @if (r.price.discount > 0) {
+          <div class="kv good"><span>{{ 'reservation.discount' | t }}</span><span>-{{ r.price.discount | money }}</span></div>
+        }
+        @if (r.price.deliveryFee > 0) {
+          <div class="kv"><span>{{ 'checkout.deliveryFee' | t }}</span><span>{{ r.price.deliveryFee | money }}</span></div>
+        }
+        <div class="kv total"><span>{{ 'checkout.total' | t }}</span><span>{{ r.price.total | money }}</span></div>
+        @if (r.price.includedKm) {
+          <p class="small muted km">{{ 'checkout.includedKm' | t: { km: r.price.includedKm } }}</p>
+        }
+        @if (r.price.extraKilometers > 0) {
+          <div class="kv warn"><span>{{ 'reservation.extraKm' | t: { km: r.price.extraKilometers } }}</span><span>{{ r.price.extraKmCharge | money }}</span></div>
+        }
+      </div>
+      @if (r.deposit; as d) {
+        <div class="card flat deposit">
+          <div class="row between">
+            <span class="bold">{{ 'checkout.deposit' | t }}</span>
+            <app-status kind="deposit" [value]="d.status" />
+          </div>
+          <div class="kv"><span>{{ 'reservation.depositCalculated' | t }}</span><span>{{ d.calculatedAmount | money }}</span></div>
+          @if (d.heldAmount > 0) {
+            <div class="kv"><span>{{ 'reservation.depositHeld' | t }}</span><span>{{ d.heldAmount | money }}</span></div>
+          }
+          @if (d.retainedAmount > 0) {
+            <div class="kv"><span>{{ 'reservation.depositRetained' | t }}</span><span>{{ d.retainedAmount | money }}</span></div>
+          }
+          @if (d.paymentProviderReference) {
+            <p class="tiny muted">{{ 'reservation.reference' | t }}: {{ d.paymentProviderReference }}</p>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="section">
+      <h2>{{ 'reservation.inspections' | t }}</h2>
+      @for (i of r.inspections; track i.id) {
+        <div class="card inspection">
+          <div class="row between">
+            <h3>{{ 'inspection.' + i.type | t }}</h3>
+            <span class="tiny faint">{{ i.inspectedAt | drDate: 'datetime' }}</span>
+          </div>
+          <div class="row wrap small muted">
+            <span><app-icon name="route" [size]="14" /> {{ i.mileage }} km</span>
+            <span><app-icon name="fuel" [size]="14" /> {{ i.fuelLevelPercentage }}%</span>
+          </div>
+          @if (i.observations) {
+            <p class="small">{{ i.observations }}</p>
+          }
+          <div class="photos">
+            @for (e of i.evidences; track e.id) {
+              <app-file-image class="photo" [key]="e.fileReference" [alt]="e.description ?? ''" />
+            }
+          </div>
+          @if (has('addEvidence')) {
+            <button type="button" class="btn secondary small" (click)="openEvidence(i)"><app-icon name="camera" [size]="16" />{{ 'reservation.addPhotos' | t }}</button>
+          }
+        </div>
+      } @empty {
+        <p class="muted small">{{ 'reservation.noInspections' | t }}</p>
+      }
+    </section>
+
+    @if (r.damageClaims.length) {
+      <section class="section">
+        <h2>{{ 'reservation.claims' | t }}</h2>
+        @for (c of r.damageClaims; track c.id) {
+          <div class="card stack-s claim">
+            <div class="row between">
+              <span class="bold">{{ c.claimedAmount | money }}</span>
+              <app-status kind="claim" [value]="c.status" />
+            </div>
+            <p class="small">{{ c.description }}</p>
+            @if (c.resolutionNotes) {
+              <p class="small muted">{{ 'reservation.resolution' | t }}: {{ c.resolutionNotes }}</p>
+            }
+            <p class="tiny faint">{{ c.createdAt | ago }}</p>
+          </div>
+        }
+      </section>
+    }
+
+    @if (r.guestReview || r.hostReview) {
+      <section class="section">
+        <h2>{{ 'reservation.reviews' | t }}</h2>
+        @if (r.guestReview; as g) {
+          <div class="card stack-s">
+            <p class="small muted">{{ 'reservation.guestReview' | t }}</p>
+            <span class="rating"><app-icon name="star" [size]="16" [filled]="true" />{{ g.rating }}</span>
+            @if (g.comment) {
+              <p>{{ g.comment }}</p>
+            }
+          </div>
+        }
+        @if (r.hostReview; as h) {
+          <div class="card stack-s">
+            <p class="small muted">{{ 'reservation.hostReview' | t }}</p>
+            <span class="rating"><app-icon name="star" [size]="16" [filled]="true" />{{ h.rating }}</span>
+            @if (h.comment) {
+              <p>{{ h.comment }}</p>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (has('claim') || has('cancel')) {
+      <section class="section stack">
+        @if (has('claim')) {
+          <button type="button" class="btn secondary block" (click)="run('claim')"><app-icon name="flag" [size]="18" />{{ 'reservation.action.claim' | t }}</button>
+        }
+        @if (has('cancel')) {
+          <button type="button" class="btn danger-outline block" [disabled]="working()" (click)="run('cancel')">{{ 'reservation.action.cancel' | t }}</button>
+          @if (isRenter()) {
+            <p class="small muted center">{{ (r.freeCancellationNow ? 'reservation.freeCancelNow' : 'reservation.lateCancelNow') | t }}</p>
+          }
+        }
+      </section>
+    }
+
+    <p class="tiny faint center created">{{ 'reservation.createdAt' | t: { date: (r.createdAt | drDate: 'datetime') } }}</p>
+
+    <!-- Hojas -->
+    <app-sheet [open]="sheet() === 'inspection'" [title]="'inspection.' + nextInspectionType() | t" (closed)="sheet.set(null)">
+      <div class="stack">
+        <p class="small muted">{{ 'inspection.hint' | t }}</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="km">{{ 'inspection.mileage' | t }}</label>
+            <input id="km" type="number" inputmode="numeric" min="0" [(ngModel)]="inspection.mileage" />
+          </div>
+          <div class="field">
+            <label for="fuel">{{ 'inspection.fuel' | t }}: {{ inspection.fuel }}%</label>
+            <input id="fuel" type="range" min="0" max="100" step="5" [(ngModel)]="inspection.fuel" class="range" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="obs">{{ 'inspection.observations' | t }}</label>
+          <textarea id="obs" rows="3" maxlength="1000" [(ngModel)]="inspection.observations" [placeholder]="'inspection.observationsPlaceholder' | t"></textarea>
+        </div>
+        <div class="field">
+          <span class="label">{{ 'inspection.photos' | t: { count: inspectionPhotos().length } }}</span>
+          <div class="pick-grid">
+            @for (f of inspectionPhotos(); track $index) {
+              <button type="button" class="picked" (click)="removePhoto($index, 'inspection')" [attr.aria-label]="'common.remove' | t">
+                <app-local-thumb [file]="f" /><span class="remove"><app-icon name="x" [size]="14" /></span>
+              </button>
+            }
+            <label class="add-photo">
+              <input type="file" accept="image/*" multiple class="sr-only" (change)="pickPhotos($event, 'inspection')" />
+              <app-icon name="camera" /><span class="tiny">{{ 'upload.add' | t }}</span>
+            </label>
+          </div>
+          <span class="hint">{{ 'inspection.minPhotos' | t }}</span>
+        </div>
+        <button type="button" class="btn block" [disabled]="working() || inspection.mileage === null || inspectionPhotos().length < 4" (click)="submitInspection()">
+          @if (working()) {
+            <span class="spinner"></span>
+          }
+          {{ 'common.save' | t }}
+        </button>
+      </div>
+    </app-sheet>
+
+    <app-sheet [open]="sheet() === 'evidence'" [title]="'reservation.addPhotos' | t" (closed)="sheet.set(null)">
+      <div class="stack">
+        <p class="small muted">{{ 'reservation.evidenceHint' | t }}</p>
+        <div class="pick-grid">
+          @for (f of evidencePhotos(); track $index) {
+            <button type="button" class="picked" (click)="removePhoto($index, 'evidence')" [attr.aria-label]="'common.remove' | t">
+                <app-local-thumb [file]="f" /><span class="remove"><app-icon name="x" [size]="14" /></span>
+              </button>
+          }
+          <label class="add-photo">
+            <input type="file" accept="image/*" multiple class="sr-only" (change)="pickPhotos($event, 'evidence')" />
+            <app-icon name="camera" /><span class="tiny">{{ 'upload.add' | t }}</span>
+          </label>
+        </div>
+        <div class="field">
+          <label for="ev-desc">{{ 'reservation.evidenceDescription' | t }}</label>
+          <input id="ev-desc" maxlength="250" [(ngModel)]="evidenceDescription" />
+        </div>
+        <button type="button" class="btn block" [disabled]="working() || evidencePhotos().length === 0" (click)="submitEvidence()">{{ 'common.save' | t }}</button>
+      </div>
+    </app-sheet>
+
+    <app-sheet [open]="sheet() === 'deposit'" [title]="'reservation.action.registerDeposit' | t" (closed)="sheet.set(null)">
+      <div class="stack">
+        <p class="small muted">{{ 'reservation.depositHint' | t: { amount: (r.deposit?.calculatedAmount ?? 0) | money } }}</p>
+        <div class="field">
+          <label for="dep-amount">{{ 'reservation.depositAmount' | t }}</label>
+          <input id="dep-amount" type="number" inputmode="decimal" min="1" [(ngModel)]="deposit.amount" />
+        </div>
+        <div class="field">
+          <label for="dep-ref">{{ 'reservation.depositReference' | t }}</label>
+          <input id="dep-ref" maxlength="100" [(ngModel)]="deposit.reference" [placeholder]="'reservation.depositReferencePlaceholder' | t" />
+        </div>
+        <button type="button" class="btn block" [disabled]="working() || !deposit.amount || !deposit.reference.trim()" (click)="submitDeposit()">{{ 'common.save' | t }}</button>
+      </div>
+    </app-sheet>
+
+    <app-sheet [open]="sheet() === 'claim'" [title]="'reservation.action.claim' | t" (closed)="sheet.set(null)">
+      <div class="stack">
+        <p class="small muted">{{ 'reservation.claimHint' | t }}</p>
+        <div class="field">
+          <label for="claim-desc">{{ 'reservation.claimDescription' | t }}</label>
+          <textarea id="claim-desc" rows="4" maxlength="2000" [(ngModel)]="claim.description"></textarea>
+        </div>
+        <div class="field">
+          <label for="claim-amount">{{ 'reservation.claimAmount' | t }}</label>
+          <input id="claim-amount" type="number" inputmode="decimal" min="1" [(ngModel)]="claim.amount" />
+        </div>
+        <button type="button" class="btn block" [disabled]="working() || claim.description.trim().length < 10 || !claim.amount" (click)="submitClaim()">{{ 'reservation.claimSubmit' | t }}</button>
+      </div>
+    </app-sheet>
+
+    <app-sheet [open]="sheet() === 'review'" [title]="(isHost() ? 'review.titleGuest' : 'review.titleVehicle') | t" (closed)="sheet.set(null)">
+      <div class="stack">
+        <app-stars-input [(value)]="reviewStars" />
+        <div class="field">
+          <label for="review-comment">{{ 'review.comment' | t }}</label>
+          <textarea id="review-comment" rows="4" maxlength="1000" [(ngModel)]="reviewComment" [placeholder]="'review.placeholder' | t"></textarea>
+        </div>
+        <p class="tiny muted">{{ 'review.public' | t }}</p>
+        <button type="button" class="btn block" [disabled]="working() || reviewStars() < 1" (click)="submitReview()">{{ 'review.submit' | t }}</button>
+      </div>
+    </app-sheet>
+  } @else if (notFound()) {
+    <app-empty icon="car" [title]="'reservation.notFound' | t" />
+  } @else {
+    <div class="center-load"><span class="spinner"></span></div>
+  }
+</div>

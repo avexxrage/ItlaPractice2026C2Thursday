@@ -42,6 +42,7 @@ public sealed class Reservation : BaseEntity
         DailyRate = Guard.Positive(dailyRate, "precio por día");
         RiskLevel = Guard.Defined(riskLevel, nameof(RiskLevel));
         TotalPrice = DailyRate * RentalDays;
+        Subtotal = TotalPrice;
         Status = ReservationStatus.Pending;
     }
 
@@ -75,6 +76,45 @@ public sealed class Reservation : BaseEntity
 
     public SecurityDeposit? SecurityDeposit { get; private set; }
 
+    public const int DeliveryAddressMaxLength = 250;
+
+    /// <summary>Horas antes del inicio hasta las que el arrendatario cancela sin penalización.</summary>
+    public const int FreeCancellationHours = 24;
+
+    /// <summary>Si reservó con menos de 24 h de antelación, tiene esta ventana tras reservar.</summary>
+    public const int LastMinuteGraceHours = 1;
+
+    public decimal Subtotal { get; private set; }
+
+    public decimal DiscountAmount { get; private set; }
+
+    public decimal DeliveryFee { get; private set; }
+
+    public bool DeliveryRequested { get; private set; }
+
+    /// <summary>Dirección donde el arrendatario quiere recibir el vehículo (si pidió entrega).</summary>
+    public string? DeliveryAddress { get; private set; }
+
+    /// <summary>Kilómetros incluidos en todo el viaje. null = ilimitado.</summary>
+    public int? IncludedKm { get; private set; }
+
+    public decimal? ExtraKmPrice { get; private set; }
+
+    public bool InstantBooked { get; private set; }
+
+    public ReservationParty? CancelledBy { get; private set; }
+
+    public DateTime? CancelledAt { get; private set; }
+
+    /// <summary>true si el arrendatario canceló fuera del período sin penalización.</summary>
+    public bool LateCancellation { get; private set; }
+
+    public DateTime? ConfirmedAt { get; private set; }
+
+    public DateTime? StartedAt { get; private set; }
+
+    public DateTime? CompletedAt { get; private set; }
+
     public IReadOnlyCollection<VehicleInspection> Inspections => _inspections;
 
     public IReadOnlyCollection<DamageClaim> DamageClaims => _damageClaims;
@@ -83,6 +123,66 @@ public sealed class Reservation : BaseEntity
     public int RentalDays => Math.Max(1, (int)Math.Ceiling((EndDate - StartDate).TotalDays));
 
     public bool Overlaps(DateTime start, DateTime end) => StartDate < end && start < EndDate;
+
+    /// <summary>Reserva creada desde la app: el precio viene del cotizador con descuentos y entrega.</summary>
+    public static Reservation Create(
+        Vehicle vehicle,
+        int renterId,
+        DateTime startDate,
+        DateTime endDate,
+        PriceQuote quote,
+        RiskLevel riskLevel,
+        string? deliveryAddress)
+    {
+        ArgumentNullException.ThrowIfNull(vehicle);
+        ArgumentNullException.ThrowIfNull(quote);
+        var reservation = new Reservation(vehicle.Id, renterId, vehicle.ProviderId, startDate, endDate, vehicle.DailyRate, riskLevel)
+        {
+            Subtotal = quote.Subtotal,
+            DiscountAmount = quote.Discount,
+            DeliveryFee = quote.DeliveryFee,
+            TotalPrice = quote.Total,
+            IncludedKm = quote.IncludedKm,
+            ExtraKmPrice = quote.IncludedKm is null ? null : vehicle.ExtraKmPrice,
+            InstantBooked = vehicle.InstantBook,
+        };
+
+        if (quote.DeliveryFee > 0 || !string.IsNullOrWhiteSpace(deliveryAddress))
+        {
+            reservation.DeliveryRequested = true;
+            reservation.DeliveryAddress = Guard.NotEmpty(deliveryAddress, "dirección de entrega", DeliveryAddressMaxLength);
+        }
+
+        return reservation;
+    }
+
+    /// <summary>Indica si cancelar ahora no tiene penalización para el arrendatario.</summary>
+    public bool IsFreeCancellation(DateTime nowUtc)
+    {
+        if (nowUtc <= StartDate.AddHours(-FreeCancellationHours))
+        {
+            return true;
+        }
+
+        var bookedLastMinute = CreatedAt >= StartDate.AddHours(-FreeCancellationHours);
+        return bookedLastMinute && nowUtc <= CreatedAt.AddHours(LastMinuteGraceHours);
+    }
+
+    /// <summary>Kilómetros recorridos por encima de lo incluido (según las inspecciones).</summary>
+    public int ExtraKilometers
+    {
+        get
+        {
+            var delivery = _inspections.FirstOrDefault(i => i.Type == InspectionType.Delivery);
+            var returned = _inspections.FirstOrDefault(i => i.Type == InspectionType.Return);
+            if (IncludedKm is null || delivery is null || returned is null)
+            {
+                return 0;
+            }
+
+            return Math.Max(0, returned.Mileage - delivery.Mileage - IncludedKm.Value);
+        }
+    }
 
     /// <summary>
     /// Confirma la reserva. Toda reserva confirmada debe tener un depósito obligatorio, cuyo importe
@@ -93,6 +193,7 @@ public sealed class Reservation : BaseEntity
         EnsureStatus(ReservationStatus.Pending, "confirmar");
         SecurityDeposit = new SecurityDeposit(this, calculatedDepositAmount);
         Status = ReservationStatus.Confirmed;
+        ConfirmedAt = DateTime.UtcNow;
         return SecurityDeposit;
     }
 
@@ -112,6 +213,7 @@ public sealed class Reservation : BaseEntity
         }
 
         Status = ReservationStatus.Active;
+        StartedAt = DateTime.UtcNow;
     }
 
     /// <summary>Devolución del vehículo: requiere inspección de devolución.</summary>
@@ -125,16 +227,23 @@ public sealed class Reservation : BaseEntity
         }
 
         Status = ReservationStatus.Completed;
+        CompletedAt = DateTime.UtcNow;
     }
 
-    public void Cancel(string reason)
+    public void Cancel(string reason) => Cancel(reason, ReservationParty.Renter);
+
+    public void Cancel(string reason, ReservationParty party)
     {
         if (Status is not (ReservationStatus.Pending or ReservationStatus.Confirmed))
         {
             throw new DomainException("Solo se pueden cancelar reservas pendientes o confirmadas.");
         }
 
+        var now = DateTime.UtcNow;
         CancellationReason = Guard.NotEmpty(reason, "motivo de cancelación", CancellationReasonMaxLength);
+        LateCancellation = party == ReservationParty.Renter && Status == ReservationStatus.Confirmed && !IsFreeCancellation(now);
+        CancelledBy = Guard.Defined(party, nameof(CancelledBy));
+        CancelledAt = now;
         Status = ReservationStatus.Cancelled;
     }
 

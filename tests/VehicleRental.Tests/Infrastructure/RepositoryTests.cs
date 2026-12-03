@@ -68,6 +68,8 @@ public class RepositoryTests : IDisposable
             var vehicles = new VehicleRepository(context);
             var first = await vehicles.CreateAsync(NewVehicle(providerId, "G200001"));
             var second = await vehicles.CreateAsync(NewVehicle(providerId, "G200002"));
+            await vehicles.AddPhotoAsync(first.Id, PhotoKey());
+            await vehicles.AddPhotoAsync(second.Id, PhotoKey());
             await vehicles.PublishAsync(first.Id);
             await vehicles.PublishAsync(second.Id);
         }
@@ -309,6 +311,7 @@ public class RepositoryTests : IDisposable
         await using var context = _database.CreateContext();
         var vehicles = new VehicleRepository(context);
         var vehicle = await vehicles.CreateAsync(NewVehicle(providerId, $"P{Random.Shared.Next(100000, 999999)}"));
+        await vehicles.AddPhotoAsync(vehicle.Id, PhotoKey());
         await vehicles.PublishAsync(vehicle.Id);
 
         var users = new UserRepository(context);
@@ -345,7 +348,12 @@ public class RepositoryTests : IDisposable
         DailyRate = 3_000m,
         EstimatedCommercialValue = 1_200_000m,
         Description = "Sedán en excelente estado",
+        Province = "Distrito Nacional",
+        City = "Piantini",
+        PickupAddress = "Av. Abraham Lincoln 100",
     };
+
+    private static string PhotoKey() => $"vehicles/{Guid.NewGuid():N}.jpg";
 
     private static ReservationCreateModel NewReservation(int vehicleId, int renterId, DateTime start, DateTime end, RiskLevel risk = RiskLevel.Medium)
         => new()

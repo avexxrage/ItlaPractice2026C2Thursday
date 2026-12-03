@@ -21,4 +21,17 @@ public interface IVehicleRepository : IBaseRepository<Vehicle>
     Task<VehicleModel> DeactivateAsync(int id, CancellationToken cancellationToken = default);
 
     Task<VehicleModel> SendToMaintenanceAsync(int id, CancellationToken cancellationToken = default);
+
+    Task<VehicleModel> SetLocationAsync(int id, VehicleLocationModel model, CancellationToken cancellationToken = default);
+
+    Task<VehiclePhotoModel> AddPhotoAsync(int id, string fileReference, CancellationToken cancellationToken = default);
+
+    /// <summary>Quita la foto y devuelve su referencia para borrar el archivo.</summary>
+    Task<string> RemovePhotoAsync(int id, int photoId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<VehiclePhotoModel>> SetCoverPhotoAsync(int id, int photoId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<VehiclePhotoModel>> GetPhotosAsync(int id, CancellationToken cancellationToken = default);
+
+    Task<int?> GetProviderIdAsync(int id, CancellationToken cancellationToken = default);
 }

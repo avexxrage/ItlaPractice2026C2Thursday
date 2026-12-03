@@ -1,0 +1,182 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: none;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-around;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-bottom);
+  height: calc(var(--nav-height) + var(--safe-bottom));
+}
+
+.bottom-nav a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--text-3);
+  font-size: 0.7rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.bottom-nav a.on {
+  color: var(--brand);
+}
+
+.bottom-nav .label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-wrap {
+  position: relative;
+  line-height: 0;
+}
+
+.dot-count {
+  position: absolute;
+  top: -4px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.toasts {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--nav-height) + 12px + var(--safe-bottom));
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 0;
+  background: #17201c;
+  color: #fff;
+  text-align: left;
+  font-size: 0.92rem;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  animation: rise 0.2s ease-out;
+}
+
+.toast.error {
+  background: #a32525;
+}
+
+.toast.success {
+  background: #0f6b4f;
+}
+
+@media (min-width: 900px) {
+  .topbar {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-inner {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 0 16px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+
+  .top-links {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+  }
+
+  .top-links a {
+    position: relative;
+    padding: 8px 14px;
+    border-radius: 20px;
+    color: var(--text-2);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .top-links a.on {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .top-links .dot-count {
+    top: 0;
+    right: -2px;
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+
+  .toasts {
+    bottom: 24px;
+  }
+}

@@ -18,7 +18,7 @@ public sealed class VehicleRepository : BaseRepository<Vehicle>, IVehicleReposit
     public async Task<IReadOnlyList<VehicleModel>> GetModelsAsync(VehicleFilterModel filter, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(filter);
-        var query = Entities.AsNoTracking().Include(v => v.Provider).AsQueryable();
+        var query = Entities.AsNoTracking().Include(v => v.Provider).Include(v => v.Photos).AsSplitQuery().AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(filter.Brand))
         {
@@ -48,6 +48,8 @@ public sealed class VehicleRepository : BaseRepository<Vehicle>, IVehicleReposit
     {
         var vehicle = await Entities.AsNoTracking()
             .Include(v => v.Provider)
+            .Include(v => v.Photos)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(v => v.Id == id, cancellationToken)
             ?? throw new EntityNotFoundException(nameof(Vehicle), id);
 
@@ -72,6 +74,27 @@ public sealed class VehicleRepository : BaseRepository<Vehicle>, IVehicleReposit
             model.DailyRate,
             model.EstimatedCommercialValue,
             model.Description);
+        vehicle.SetBookingSettings(
+            model.InstantBook,
+            model.WeeklyDiscountPercent,
+            model.MonthlyDiscountPercent,
+            model.DailyDistanceLimitKm,
+            model.ExtraKmPrice,
+            model.MinTripDays,
+            model.MaxTripDays,
+            model.AdvanceNoticeHours,
+            model.OffersDelivery,
+            model.DeliveryFee,
+            model.DeliveryNotes,
+            model.SmokingAllowed,
+            model.PetsAllowed,
+            model.RideshareAllowed,
+            model.AirportDelivery);
+        vehicle.SetSeats(model.Seats);
+        if (!string.IsNullOrWhiteSpace(model.Province) || !string.IsNullOrWhiteSpace(model.City) || !string.IsNullOrWhiteSpace(model.PickupAddress))
+        {
+            vehicle.SetLocation(model.Province ?? string.Empty, model.City ?? string.Empty, model.PickupAddress ?? string.Empty);
+        }
 
         if (await Entities.AnyAsync(v => v.LicensePlate == vehicle.LicensePlate, cancellationToken))
         {
@@ -99,6 +122,27 @@ public sealed class VehicleRepository : BaseRepository<Vehicle>, IVehicleReposit
             model.EstimatedCommercialValue,
             model.Description);
         vehicle.UpdateMileage(model.Mileage);
+        vehicle.SetBookingSettings(
+            model.InstantBook,
+            model.WeeklyDiscountPercent,
+            model.MonthlyDiscountPercent,
+            model.DailyDistanceLimitKm,
+            model.ExtraKmPrice,
+            model.MinTripDays,
+            model.MaxTripDays,
+            model.AdvanceNoticeHours,
+            model.OffersDelivery,
+            model.DeliveryFee,
+            model.DeliveryNotes,
+            model.SmokingAllowed,
+            model.PetsAllowed,
+            model.RideshareAllowed,
+            model.AirportDelivery);
+        vehicle.SetSeats(model.Seats);
+        if (!string.IsNullOrWhiteSpace(model.Province) || !string.IsNullOrWhiteSpace(model.City) || !string.IsNullOrWhiteSpace(model.PickupAddress))
+        {
+            vehicle.SetLocation(model.Province ?? string.Empty, model.City ?? string.Empty, model.PickupAddress ?? string.Empty);
+        }
 
         await SaveChangesAsync(cancellationToken);
         return await GetModelByIdAsync(id, cancellationToken);
@@ -119,9 +163,10 @@ public sealed class VehicleRepository : BaseRepository<Vehicle>, IVehicleReposit
 
     public async Task<VehicleModel> PublishAsync(int id, CancellationToken cancellationToken = default)
     {
-        var vehicle = await Entities.Include(v => v.Provider).FirstOrDefaultAsync(v => v.Id == id, cancellationToken)
+        var vehicle = await Entities.Include(v => v.Provider).Include(v => v.Photos).FirstOrDefaultAsync(v => v.Id == id, cancellationToken)
             ?? throw new EntityNotFoundException(nameof(Vehicle), id);
 
+        vehicle.EnsureReadyToPublish();
         vehicle.Publish(providerVerified: vehicle.Provider?.CanPublishVehicles == true);
         await SaveChangesAsync(cancellationToken);
         return await GetModelByIdAsync(id, cancellationToken);
@@ -132,6 +177,54 @@ public sealed class VehicleRepository : BaseRepository<Vehicle>, IVehicleReposit
 
     public Task<VehicleModel> SendToMaintenanceAsync(int id, CancellationToken cancellationToken = default)
         => ChangeAsync(id, v => v.SendToMaintenance(), cancellationToken);
+
+    public async Task<VehicleModel> SetLocationAsync(int id, VehicleLocationModel model, CancellationToken cancellationToken = default)
+    {
+        var vehicle = await GetRequiredAsync(id, cancellationToken);
+        vehicle.SetLocation(model.Province, model.City, model.PickupAddress);
+        await SaveChangesAsync(cancellationToken);
+        return await GetModelByIdAsync(id, cancellationToken);
+    }
+
+    public async Task<VehiclePhotoModel> AddPhotoAsync(int id, string fileReference, CancellationToken cancellationToken = default)
+    {
+        var vehicle = await Entities.Include(v => v.Photos).FirstOrDefaultAsync(v => v.Id == id, cancellationToken)
+            ?? throw new EntityNotFoundException(nameof(Vehicle), id);
+        var photo = vehicle.AddPhoto(fileReference);
+        await SaveChangesAsync(cancellationToken);
+        return new VehiclePhotoModel(photo.Id, photo.FileReference, photo.SortOrder);
+    }
+
+    public async Task<string> RemovePhotoAsync(int id, int photoId, CancellationToken cancellationToken = default)
+    {
+        var vehicle = await Entities.Include(v => v.Photos).FirstOrDefaultAsync(v => v.Id == id, cancellationToken)
+            ?? throw new EntityNotFoundException(nameof(Vehicle), id);
+        var photo = vehicle.Photos.FirstOrDefault(p => p.Id == photoId)
+            ?? throw new EntityNotFoundException(nameof(VehiclePhoto), photoId);
+        var fileReference = photo.FileReference;
+        vehicle.RemovePhoto(photoId);
+        await SaveChangesAsync(cancellationToken);
+        return fileReference;
+    }
+
+    public async Task<IReadOnlyList<VehiclePhotoModel>> SetCoverPhotoAsync(int id, int photoId, CancellationToken cancellationToken = default)
+    {
+        var vehicle = await Entities.Include(v => v.Photos).FirstOrDefaultAsync(v => v.Id == id, cancellationToken)
+            ?? throw new EntityNotFoundException(nameof(Vehicle), id);
+        vehicle.SetCoverPhoto(photoId);
+        await SaveChangesAsync(cancellationToken);
+        return vehicle.Photos.OrderBy(p => p.SortOrder).Select(p => new VehiclePhotoModel(p.Id, p.FileReference, p.SortOrder)).ToList();
+    }
+
+    public async Task<IReadOnlyList<VehiclePhotoModel>> GetPhotosAsync(int id, CancellationToken cancellationToken = default)
+        => await Context.VehiclePhotos.AsNoTracking()
+            .Where(p => p.VehicleId == id)
+            .OrderBy(p => p.SortOrder)
+            .Select(p => new VehiclePhotoModel(p.Id, p.FileReference, p.SortOrder))
+            .ToListAsync(cancellationToken);
+
+    public async Task<int?> GetProviderIdAsync(int id, CancellationToken cancellationToken = default)
+        => await Entities.AsNoTracking().Where(v => v.Id == id).Select(v => (int?)v.ProviderId).FirstOrDefaultAsync(cancellationToken);
 
     private async Task<VehicleModel> ChangeAsync(int id, Action<Vehicle> change, CancellationToken cancellationToken)
     {
@@ -158,5 +251,12 @@ public sealed class VehicleRepository : BaseRepository<Vehicle>, IVehicleReposit
         vehicle.EstimatedCommercialValue,
         vehicle.Description,
         vehicle.Status,
-        vehicle.CreatedAt);
+        vehicle.CreatedAt,
+        vehicle.Seats,
+        vehicle.Province,
+        vehicle.City,
+        vehicle.PickupAddress,
+        vehicle.Photos.OrderBy(p => p.SortOrder).Select(p => p.FileReference).FirstOrDefault(),
+        vehicle.Photos.Count,
+        CatalogRepository.ToSettings(vehicle));
 }

@@ -13,6 +13,9 @@ public interface IVehicleInspectionRepository : IBaseRepository<VehicleInspectio
 
     Task<VehicleInspectionModel> CreateAsync(VehicleInspectionCreateModel model, CancellationToken cancellationToken = default);
 
+    /// <summary>Registra la inspección y sus fotos en una sola operación.</summary>
+    Task<VehicleInspectionModel> CreateWithEvidencesAsync(VehicleInspectionCreateModel model, IReadOnlyList<string> photoReferences, CancellationToken cancellationToken = default);
+
     Task<InspectionEvidenceModel> AddEvidenceAsync(int inspectionId, InspectionEvidenceCreateModel model, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<InspectionEvidenceModel>> GetEvidencesAsync(int inspectionId, CancellationToken cancellationToken = default);

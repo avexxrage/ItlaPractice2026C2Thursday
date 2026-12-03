@@ -16,3 +16,22 @@ TestResults/
 *.db
 *.db-shm
 *.db-wal
+
+# Archivos subidos y datos locales de la API
+App_Data/
+migracion-resultado.txt
+
+# Secretos locales (nunca al repositorio)
+*.env
+appsettings.Production.json
+appsettings.Local.json
+
+# Frontend
+node_modules/
+.angular/
+dist/
+android/app/build/
+android/.gradle/
+*.keystore
+*.jks
+src/VehicleRental.API/wwwroot/

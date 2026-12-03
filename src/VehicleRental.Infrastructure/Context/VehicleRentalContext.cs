@@ -37,6 +37,24 @@ public class VehicleRentalContext : DbContext
 
     public DbSet<DamageClaim> DamageClaims => Set<DamageClaim>();
 
+    public DbSet<VehiclePhoto> VehiclePhotos => Set<VehiclePhoto>();
+
+    public DbSet<Review> Reviews => Set<Review>();
+
+    public DbSet<TermsAcceptance> TermsAcceptances => Set<TermsAcceptance>();
+
+    public DbSet<UserToken> UserTokens => Set<UserToken>();
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<ReservationMessage> ReservationMessages => Set<ReservationMessage>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<Favorite> Favorites => Set<Favorite>();
+
+    public DbSet<ProviderMember> ProviderMembers => Set<ProviderMember>();
+
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         foreach (var entry in ChangeTracker.Entries<BaseEntity>())
@@ -48,6 +66,16 @@ public class VehicleRentalContext : DbContext
         }
 
         return base.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Todas las fechas se guardan en UTC y se leen marcadas como UTC, para que la API las envíe
+    /// con la "Z" y la app las convierta a la hora local del usuario.
+    /// </summary>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        configurationBuilder.Properties<DateTime?>().HaveConversion<NullableUtcDateTimeConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

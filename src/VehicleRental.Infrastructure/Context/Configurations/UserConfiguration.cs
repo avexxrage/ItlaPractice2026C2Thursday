@@ -21,8 +21,15 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.RenterVerificationStatus).AsText();
         builder.Property(u => u.RegisteredAt).IsRequired();
 
+        builder.Property(u => u.Role).AsText();
+        builder.Property(u => u.PasswordHash).HasMaxLength(User.PasswordHashMaxLength).IsRequired();
+        builder.Property(u => u.DriverLicenseNumber).HasMaxLength(User.DriverLicenseMaxLength);
+        builder.Property(u => u.IdentityDocumentFile).HasMaxLength(User.FileReferenceMaxLength);
+        builder.Property(u => u.DriverLicenseFile).HasMaxLength(User.FileReferenceMaxLength);
+        builder.Property(u => u.RenterVerificationNotes).HasMaxLength(User.VerificationNotesMaxLength);
         builder.Ignore(u => u.FullName);
         builder.Ignore(u => u.CanRent);
+        builder.Ignore(u => u.CanSignIn);
 
         builder.HasIndex(u => u.Email).IsUnique();
         builder.HasIndex(u => u.IdentificationNumber).IsUnique();

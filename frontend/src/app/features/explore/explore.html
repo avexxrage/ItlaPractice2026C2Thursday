@@ -1,0 +1,208 @@
+<div class="page">
+  <section class="hero">
+    <p class="eyebrow">{{ appName }}</p>
+    <h1>{{ 'explore.title' | t }}</h1>
+    <p class="muted">{{ 'explore.subtitle' | t }}</p>
+
+    <form class="search" (ngSubmit)="submitQuery()" role="search">
+      <label class="search-field">
+        <app-icon name="search" />
+        <input
+          type="search"
+          name="q"
+          [(ngModel)]="queryText"
+          [placeholder]="'explore.searchPlaceholder' | t"
+          [attr.aria-label]="'explore.searchPlaceholder' | t"
+          enterkeyhint="search"
+          autocomplete="off"
+        />
+      </label>
+      <div class="search-row">
+        <label class="select-pill">
+          <app-icon name="pin" [size]="18" />
+          <select [ngModel]="filters().provincia" (ngModelChange)="update({ provincia: $event })" name="province" [attr.aria-label]="'explore.province' | t">
+            <option value="">{{ 'explore.anyProvince' | t }}</option>
+            @for (p of provinces(); track p) {
+              <option [value]="p">{{ p }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="select-pill" (click)="openDates()">
+          <app-icon name="calendar" [size]="18" />
+          @if (filters().desde && filters().hasta) {
+            <span>{{ filters().desde | drDate: 'short' }} – {{ filters().hasta | drDate: 'short' }}</span>
+          } @else {
+            <span>{{ 'explore.anyDates' | t }}</span>
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <div class="chips categories" role="toolbar" [attr.aria-label]="'explore.category' | t">
+    <button type="button" class="chip" [class.on]="!filters().categoria" (click)="update({ categoria: '' })">{{ 'explore.all' | t }}</button>
+    @for (c of categories; track c) {
+      <button type="button" class="chip" [class.on]="filters().categoria === c" (click)="update({ categoria: filters().categoria === c ? '' : c })">
+        {{ 'category.' + c | t }}
+      </button>
+    }
+  </div>
+
+  <div class="chips toggles">
+    <button type="button" class="chip" (click)="openFilters()" [class.on]="extraFilterCount() > 0">
+      <app-icon name="sliders" [size]="16" />{{ 'explore.filters' | t }}
+      @if (extraFilterCount() > 0) {
+        <span class="count">{{ extraFilterCount() }}</span>
+      }
+    </button>
+    <button type="button" class="chip" [class.on]="filters().instantanea" (click)="toggle('instantanea')"><app-icon name="bolt" [size]="16" />{{ 'explore.instant' | t }}</button>
+    <button type="button" class="chip" [class.on]="filters().entrega" (click)="toggle('entrega')"><app-icon name="truck" [size]="16" />{{ 'explore.delivery' | t }}</button>
+    <button type="button" class="chip" [class.on]="filters().aeropuerto" (click)="toggle('aeropuerto')"><app-icon name="plane" [size]="16" />{{ 'explore.airport' | t }}</button>
+    <button type="button" class="chip" [class.on]="filters().plataformas" (click)="toggle('plataformas')"><app-icon name="route" [size]="16" />{{ 'explore.rideshare' | t }}</button>
+  </div>
+
+  <div class="results-head row between">
+    @if (!loading()) {
+      <p class="muted small">{{ 'explore.results' | t: { count: total() } }}</p>
+    } @else {
+      <p class="muted small">{{ 'common.loading' | t }}</p>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="results">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="sk-card">
+          <div class="skeleton photo"></div>
+          <div class="skeleton line"></div>
+          <div class="skeleton line short"></div>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <app-empty icon="alert" [title]="'errors.loadTitle' | t" [text]="'errors.network' | t">
+      <button type="button" class="btn secondary" (click)="retry()"><app-icon name="refresh" [size]="18" />{{ 'common.retry' | t }}</button>
+    </app-empty>
+  } @else if (items().length === 0) {
+    <app-empty icon="search" [title]="'explore.noResults' | t" [text]="'explore.noResultsText' | t">
+      <button type="button" class="btn secondary" (click)="clearAll()">{{ 'explore.clearFilters' | t }}</button>
+    </app-empty>
+  } @else {
+    <div class="results">
+      @for (v of items(); track v.id) {
+        <app-vehicle-card [vehicle]="v" [query]="dateQuery()" />
+      }
+    </div>
+    @if (hasMore()) {
+      <div class="more">
+        <button type="button" class="btn secondary" (click)="loadMore()" [disabled]="loadingMore()">
+          @if (loadingMore()) {
+            <span class="spinner"></span>
+          }
+          {{ 'explore.loadMore' | t }}
+        </button>
+      </div>
+    }
+  }
+
+  <section class="promises">
+    <div class="promise">
+      <app-icon name="shield" [size]="26" />
+      <div>
+        <h3>{{ 'explore.trust1Title' | t }}</h3>
+        <p class="muted small">{{ 'explore.trust1Text' | t }}</p>
+      </div>
+    </div>
+    <div class="promise">
+      <app-icon name="camera" [size]="26" />
+      <div>
+        <h3>{{ 'explore.trust2Title' | t }}</h3>
+        <p class="muted small">{{ 'explore.trust2Text' | t }}</p>
+      </div>
+    </div>
+    <div class="promise">
+      <app-icon name="calendar" [size]="26" />
+      <div>
+        <h3>{{ 'explore.trust3Title' | t }}</h3>
+        <p class="muted small">{{ 'explore.trust3Text' | t }}</p>
+      </div>
+    </div>
+  </section>
+
+  @if (!auth.isHost()) {
+    <section class="host-cta">
+      <div>
+        <h2>{{ 'explore.hostTitle' | t }}</h2>
+        <p>{{ 'explore.hostText' | t }}</p>
+      </div>
+      <a class="btn accent" routerLink="/anfitrion/empezar">{{ 'explore.hostButton' | t }}</a>
+    </section>
+  }
+
+  <footer class="legal-links small">
+    <a routerLink="/legal/terminos">{{ 'legal.terms' | t }}</a>
+    <a routerLink="/legal/privacidad">{{ 'legal.privacy' | t }}</a>
+  </footer>
+</div>
+
+<app-sheet [open]="datesOpen()" [title]="'explore.whenTitle' | t" (closed)="datesOpen.set(false)">
+  <app-range-calendar [minDate]="today" [(start)]="draftStart" [(end)]="draftEnd" />
+  <p class="muted small hint">{{ 'explore.datesHint' | t }}</p>
+  <div class="sheet-actions">
+    <button type="button" class="btn ghost" (click)="clearDates()">{{ 'common.clear' | t }}</button>
+    <button type="button" class="btn" [disabled]="!draftStart() || !draftEnd()" (click)="applyDates()">{{ 'common.apply' | t }}</button>
+  </div>
+</app-sheet>
+
+<app-sheet [open]="filtersOpen()" [title]="'explore.filters' | t" (closed)="filtersOpen.set(false)">
+  <div class="stack">
+    <div class="field">
+      <label for="f-sort">{{ 'explore.sortBy' | t }}</label>
+      <select id="f-sort" [(ngModel)]="draft.orden" name="sort">
+        @for (s of sorts; track s) {
+          <option [value]="s">{{ 'sort.' + s | t }}</option>
+        }
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="f-min">{{ 'explore.minPrice' | t }}</label>
+        <input id="f-min" type="number" inputmode="numeric" min="0" [(ngModel)]="draft.min" name="min" placeholder="RD$" />
+      </div>
+      <div class="field">
+        <label for="f-max">{{ 'explore.maxPrice' | t }}</label>
+        <input id="f-max" type="number" inputmode="numeric" min="0" [(ngModel)]="draft.max" name="max" placeholder="RD$" />
+      </div>
+    </div>
+    <div class="field">
+      <span class="label">{{ 'vehicle.transmission' | t }}</span>
+      <div class="chips wrap">
+        <button type="button" class="chip" [class.on]="!draft.caja" (click)="draft.caja = ''">{{ 'explore.any' | t }}</button>
+        @for (t of transmissions; track t) {
+          <button type="button" class="chip" [class.on]="draft.caja === t" (click)="draft.caja = t">{{ 'transmission.' + t | t }}</button>
+        }
+      </div>
+    </div>
+    <div class="field">
+      <span class="label">{{ 'vehicle.fuel' | t }}</span>
+      <div class="chips wrap">
+        <button type="button" class="chip" [class.on]="!draft.combustible" (click)="draft.combustible = ''">{{ 'explore.any' | t }}</button>
+        @for (f of fuels; track f) {
+          <button type="button" class="chip" [class.on]="draft.combustible === f" (click)="draft.combustible = f">{{ 'fuel.' + f | t }}</button>
+        }
+      </div>
+    </div>
+    <div class="field">
+      <span class="label">{{ 'explore.minSeats' | t }}</span>
+      <div class="chips wrap">
+        @for (n of [null, 4, 5, 7, 8]; track $index) {
+          <button type="button" class="chip" [class.on]="draft.asientos === n" (click)="draft.asientos = n">{{ n === null ? ('explore.any' | t) : n + '+' }}</button>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="sheet-actions">
+    <button type="button" class="btn ghost" (click)="resetFilters()">{{ 'common.clear' | t }}</button>
+    <button type="button" class="btn" (click)="applyFilters()">{{ 'explore.showResults' | t }}</button>
+  </div>
+</app-sheet>

@@ -8,14 +8,14 @@ public sealed class ReservationException : PersistenceException
     }
 
     public static ReservationException RenterNotAllowed(int renterId)
-        => new($"El usuario {renterId} no está activo o no ha completado la verificación de arrendatario.");
+        => new("Tu cuenta aún no está verificada para alquilar. Envía tu licencia y tu documento de identidad desde tu perfil.");
 
     public static ReservationException VehicleNotAvailable(int vehicleId)
-        => new($"El vehículo {vehicleId} no está disponible en las fechas solicitadas.");
+        => new("El vehículo no está disponible en las fechas seleccionadas.");
 
     public static ReservationException OverlappingReservation(int vehicleId)
-        => new($"El vehículo {vehicleId} ya tiene una reserva en esas fechas.");
+        => new("El vehículo ya tiene una reserva en esas fechas. Prueba con otras fechas.");
 
     public static ReservationException OwnVehicle()
-        => new("Un proveedor no puede reservar su propio vehículo.");
+        => new("No puedes reservar tu propio vehículo.");
 }

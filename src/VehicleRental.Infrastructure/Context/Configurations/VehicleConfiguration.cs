@@ -24,7 +24,16 @@ internal sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(v => v.FuelType).AsText();
         builder.Property(v => v.Category).AsText();
         builder.Property(v => v.Status).AsText();
-        builder.Property(v => v.DailyRate).AsMoney(12);
+        // Se guarda como REAL para poder filtrar y ordenar por precio en SQLite.
+        builder.Property(v => v.DailyRate).HasConversion<double>().IsRequired();
+        builder.Property(v => v.Province).HasMaxLength(Vehicle.LocationMaxLength);
+        builder.Property(v => v.City).HasMaxLength(Vehicle.LocationMaxLength);
+        builder.Property(v => v.PickupAddress).HasMaxLength(Vehicle.PickupAddressMaxLength);
+        builder.Property(v => v.Seats).IsRequired();
+        builder.Property(v => v.ExtraKmPrice).HasPrecision(12, 2);
+        builder.Property(v => v.DeliveryFee).HasPrecision(12, 2);
+        builder.Property(v => v.DeliveryNotes).HasMaxLength(Vehicle.DeliveryNotesMaxLength);
+        builder.Ignore(v => v.HasLocation);
         builder.Property(v => v.EstimatedCommercialValue).AsMoney();
 
         builder.HasOne(v => v.Provider)
@@ -35,5 +44,6 @@ internal sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.HasIndex(v => v.LicensePlate).IsUnique();
         builder.HasIndex(v => v.Status);
         builder.HasIndex(v => new { v.Brand, v.Model });
+        builder.HasIndex(v => new { v.Status, v.Province, v.City });
     }
 }

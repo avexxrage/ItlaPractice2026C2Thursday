@@ -1,11 +1,13 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using VehicleRental.Domain.Core.Enums;
 
 namespace VehicleRental.Infrastructure.Models;
 
 public sealed record VehicleCreateModel
 {
-    [Range(1, int.MaxValue)]
+    /// <summary>Lo asigna el servidor según la cuenta del anfitrión; no se acepta del cliente.</summary>
+    [JsonIgnore]
     public int ProviderId { get; init; }
 
     [Required, StringLength(50)]
@@ -40,6 +42,59 @@ public sealed record VehicleCreateModel
 
     [StringLength(1000)]
     public string? Description { get; init; }
+
+    [Range(1, 60)]
+    public int Seats { get; init; } = 5;
+
+    [StringLength(80)]
+    public string? Province { get; init; }
+
+    [StringLength(80)]
+    public string? City { get; init; }
+
+    /// <summary>Dirección exacta de entrega (privada hasta confirmar la reserva).</summary>
+    [StringLength(250)]
+    public string? PickupAddress { get; init; }
+
+    public bool InstantBook { get; init; }
+
+    [Range(0, 60)]
+    public int WeeklyDiscountPercent { get; init; }
+
+    [Range(0, 60)]
+    public int MonthlyDiscountPercent { get; init; }
+
+    /// <summary>Kilómetros incluidos por día; vacío = ilimitado.</summary>
+    [Range(50, 2000)]
+    public int? DailyDistanceLimitKm { get; init; }
+
+    [Range(typeof(decimal), "0.01", "100000")]
+    public decimal? ExtraKmPrice { get; init; }
+
+    [Range(1, 90)]
+    public int MinTripDays { get; init; } = 1;
+
+    [Range(1, 90)]
+    public int MaxTripDays { get; init; } = 30;
+
+    [Range(0, 168)]
+    public int AdvanceNoticeHours { get; init; } = 2;
+
+    public bool OffersDelivery { get; init; }
+
+    [Range(typeof(decimal), "0", "1000000")]
+    public decimal? DeliveryFee { get; init; }
+
+    [StringLength(250)]
+    public string? DeliveryNotes { get; init; }
+
+    public bool SmokingAllowed { get; init; }
+
+    public bool PetsAllowed { get; init; }
+
+    public bool RideshareAllowed { get; init; }
+
+    public bool AirportDelivery { get; init; }
 }
 
 public sealed record VehicleUpdateModel
@@ -73,6 +128,59 @@ public sealed record VehicleUpdateModel
 
     [StringLength(1000)]
     public string? Description { get; init; }
+
+    [Range(1, 60)]
+    public int Seats { get; init; } = 5;
+
+    [StringLength(80)]
+    public string? Province { get; init; }
+
+    [StringLength(80)]
+    public string? City { get; init; }
+
+    /// <summary>Dirección exacta de entrega (privada hasta confirmar la reserva).</summary>
+    [StringLength(250)]
+    public string? PickupAddress { get; init; }
+
+    public bool InstantBook { get; init; }
+
+    [Range(0, 60)]
+    public int WeeklyDiscountPercent { get; init; }
+
+    [Range(0, 60)]
+    public int MonthlyDiscountPercent { get; init; }
+
+    /// <summary>Kilómetros incluidos por día; vacío = ilimitado.</summary>
+    [Range(50, 2000)]
+    public int? DailyDistanceLimitKm { get; init; }
+
+    [Range(typeof(decimal), "0.01", "100000")]
+    public decimal? ExtraKmPrice { get; init; }
+
+    [Range(1, 90)]
+    public int MinTripDays { get; init; } = 1;
+
+    [Range(1, 90)]
+    public int MaxTripDays { get; init; } = 30;
+
+    [Range(0, 168)]
+    public int AdvanceNoticeHours { get; init; } = 2;
+
+    public bool OffersDelivery { get; init; }
+
+    [Range(typeof(decimal), "0", "1000000")]
+    public decimal? DeliveryFee { get; init; }
+
+    [StringLength(250)]
+    public string? DeliveryNotes { get; init; }
+
+    public bool SmokingAllowed { get; init; }
+
+    public bool PetsAllowed { get; init; }
+
+    public bool RideshareAllowed { get; init; }
+
+    public bool AirportDelivery { get; init; }
 }
 
 /// <summary>Filtros opcionales para buscar vehículos.</summary>
@@ -85,6 +193,18 @@ public sealed record VehicleFilterModel
     public VehicleStatus? Status { get; init; }
 
     public int? ProviderId { get; init; }
+}
+
+public sealed record VehicleLocationModel
+{
+    [Required, StringLength(80)]
+    public string Province { get; init; } = string.Empty;
+
+    [Required, StringLength(80)]
+    public string City { get; init; } = string.Empty;
+
+    [Required, StringLength(250)]
+    public string PickupAddress { get; init; } = string.Empty;
 }
 
 public sealed record VehicleModel(
@@ -104,4 +224,11 @@ public sealed record VehicleModel(
     decimal EstimatedCommercialValue,
     string? Description,
     VehicleStatus Status,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    int Seats = 5,
+    string? Province = null,
+    string? City = null,
+    string? PickupAddress = null,
+    string? CoverPhoto = null,
+    int PhotoCount = 0,
+    VehicleBookingSettingsModel? Settings = null);

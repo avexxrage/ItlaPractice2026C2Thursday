@@ -1,0 +1,198 @@
+<div class="page narrow">
+  <app-page-head [title]="title()" back="/anfitrion/vehiculos" />
+
+  @if (vehicle(); as v) {
+    <div class="row between status-row">
+      <app-status kind="vehicle" [value]="v.status" />
+      <span class="small muted">{{ v.licensePlate }}</span>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab" [class.on]="current() === 'resumen'" (click)="select('resumen')">{{ 'host.manage.summary' | t }}</button>
+      <button type="button" class="tab" [class.on]="current() === 'fotos'" (click)="select('fotos')">{{ 'host.manage.photos' | t }} ({{ photos().length }})</button>
+      <button type="button" class="tab" [class.on]="current() === 'documentos'" (click)="select('documentos')">{{ 'host.manage.documents' | t }}</button>
+      <button type="button" class="tab" [class.on]="current() === 'disponibilidad'" (click)="select('disponibilidad')">{{ 'host.manage.availability' | t }}</button>
+    </div>
+
+    @switch (current()) {
+      @case ('resumen') {
+        <section class="stack">
+          @if (v.status !== 'Active') {
+            <div class="card checklist">
+              <h3>{{ 'host.manage.checklist' | t }}</h3>
+              <p class="check-item" [class.done]="checklist().location"><app-icon [name]="checklist().location ? 'check' : 'x'" [size]="18" />{{ 'host.manage.checkLocation' | t }}</p>
+              <p class="check-item" [class.done]="checklist().photos"><app-icon [name]="checklist().photos ? 'check' : 'x'" [size]="18" />{{ 'host.manage.checkPhotos' | t }}</p>
+              <p class="check-item" [class.done]="checklist().documents"><app-icon [name]="checklist().documents ? 'check' : 'info'" [size]="18" />{{ 'host.manage.checkDocuments' | t }}</p>
+            </div>
+          }
+
+          <div class="status-actions">
+            @if (v.status !== 'Active') {
+              <button type="button" class="btn accent block" [disabled]="working()" (click)="setStatus('publish')"><app-icon name="check" [size]="18" />{{ 'host.manage.publish' | t }}</button>
+            }
+            @if (v.status === 'Active') {
+              <a class="btn secondary block" [routerLink]="['/vehiculos', v.id]"><app-icon name="eye" [size]="18" />{{ 'host.manage.viewListing' | t }}</a>
+              <button type="button" class="btn secondary block" [disabled]="working()" (click)="setStatus('pause')">{{ 'host.manage.pause' | t }}</button>
+            }
+            @if (v.status !== 'UnderMaintenance') {
+              <button type="button" class="btn secondary block" [disabled]="working()" (click)="setStatus('maintenance')">{{ 'host.manage.maintenance' | t }}</button>
+            }
+          </div>
+
+          <div class="card">
+            <div class="row between">
+              <h3>{{ 'host.manage.details' | t }}</h3>
+              <a class="btn ghost small" [routerLink]="['/anfitrion/vehiculos', v.id, 'editar']"><app-icon name="edit" [size]="16" />{{ 'common.edit' | t }}</a>
+            </div>
+            <div class="kv"><span>{{ 'vehicle.dailyRate' | t }}</span><span>{{ v.dailyRate | money }}</span></div>
+            <div class="kv"><span>{{ 'vehicle.category' | t }}</span><span>{{ 'category.' + v.category | t }}</span></div>
+            <div class="kv"><span>{{ 'vehicle.transmission' | t }}</span><span>{{ 'transmission.' + v.transmission | t }}</span></div>
+            <div class="kv"><span>{{ 'host.editor.step2' | t }}</span><span>{{ v.city }}, {{ v.province }}</span></div>
+            @if (v.settings; as s) {
+              <div class="kv"><span>{{ 'host.editor.instant' | t }}</span><span>{{ (s.instantBook ? 'common.yes' : 'common.no') | t }}</span></div>
+              <div class="kv"><span>{{ 'host.editor.delivery' | t }}</span><span>{{ (s.offersDelivery ? 'common.yes' : 'common.no') | t }}</span></div>
+              <div class="kv"><span>{{ 'host.editor.rideshare' | t }}</span><span>{{ (s.rideshareAllowed ? 'common.yes' : 'common.no') | t }}</span></div>
+            }
+          </div>
+
+          <button type="button" class="btn ghost block danger-text" (click)="remove()"><app-icon name="trash" [size]="18" />{{ 'host.manage.delete' | t }}</button>
+        </section>
+      }
+
+      @case ('fotos') {
+        <section>
+          <p class="muted small">{{ 'host.manage.photosHint' | t: { max: maxPhotos } }}</p>
+          <div class="photo-grid">
+            @for (p of photos(); track p.id) {
+              <div class="photo-cell">
+                <app-file-image [key]="p.fileReference" alt="" />
+                @if ($first) {
+                  <span class="cover-tag tiny">{{ 'host.manage.cover' | t }}</span>
+                }
+                <div class="photo-actions">
+                  @if (!$first) {
+                    <button type="button" class="icon-btn raised small-icon" (click)="setCover(p)" [attr.aria-label]="'host.manage.makeCover' | t"><app-icon name="star" [size]="16" /></button>
+                  }
+                  <button type="button" class="icon-btn raised small-icon" (click)="removePhoto(p)" [attr.aria-label]="'common.delete' | t"><app-icon name="trash" [size]="16" /></button>
+                </div>
+              </div>
+            }
+            @if (photos().length < maxPhotos) {
+              <label class="add-cell">
+                <input type="file" accept="image/*" multiple class="sr-only" (change)="addPhotos($event)" [disabled]="uploading()" />
+                @if (uploading()) {
+                  <span class="spinner"></span>
+                } @else {
+                  <app-icon name="camera" [size]="26" />
+                  <span class="small">{{ 'upload.add' | t }}</span>
+                }
+              </label>
+            }
+          </div>
+          <div class="notice tips"><app-icon name="info" /><span class="small">{{ 'host.manage.photoTips' | t }}</span></div>
+        </section>
+      }
+
+      @case ('documentos') {
+        <section class="stack">
+          <p class="muted small">{{ 'host.manage.documentsHint' | t }}</p>
+          @for (d of documents(); track d.id) {
+            <div class="card doc">
+              <div class="grow">
+                <p class="bold">{{ 'documentType.' + d.documentType | t }}</p>
+                <p class="small muted">
+                  @if (d.documentNumber) {
+                    {{ d.documentNumber }} ·
+                  }
+                  {{ 'host.manage.expires' | t: { date: (d.expirationDate | drDate) } }}
+                </p>
+                <div class="row wrap doc-badges">
+                  <app-status kind="verification" [value]="d.validationStatus" />
+                  @if (d.isExpired) {
+                    <span class="badge danger">{{ 'host.manage.expired' | t }}</span>
+                  }
+                </div>
+                @if (d.validationNotes) {
+                  <p class="tiny muted">{{ d.validationNotes }}</p>
+                }
+              </div>
+              <div class="row">
+                @if (d.fileReference) {
+                  <button type="button" class="icon-btn" (click)="viewDocument(d)" [attr.aria-label]="'common.view' | t"><app-icon name="eye" /></button>
+                }
+                <button type="button" class="icon-btn" (click)="removeDocument(d)" [attr.aria-label]="'common.delete' | t"><app-icon name="trash" /></button>
+              </div>
+            </div>
+          } @empty {
+            <p class="muted">{{ 'host.manage.noDocuments' | t }}</p>
+          }
+          <button type="button" class="btn secondary block" (click)="openDocument()"><app-icon name="upload" [size]="18" />{{ 'host.manage.addDocument' | t }}</button>
+        </section>
+      }
+
+      @case ('disponibilidad') {
+        <section class="stack">
+          <p class="muted small">{{ 'host.manage.blocksHint' | t }}</p>
+          @for (b of blocks(); track b.id) {
+            <div class="card doc">
+              <div class="grow">
+                <p class="bold">{{ b.startDate | drDate: 'short' }} – {{ b.endDate | drDate: 'short' }}</p>
+                @if (b.notes) {
+                  <p class="small muted">{{ b.notes }}</p>
+                }
+              </div>
+              <button type="button" class="icon-btn" (click)="removeBlock(b)" [attr.aria-label]="'common.delete' | t"><app-icon name="trash" /></button>
+            </div>
+          } @empty {
+            <p class="muted">{{ 'host.manage.noBlocks' | t }}</p>
+          }
+          <button type="button" class="btn secondary block" (click)="openBlock()"><app-icon name="calendar" [size]="18" />{{ 'host.manage.addBlock' | t }}</button>
+          <a class="btn ghost block" routerLink="/anfitrion/calendario">{{ 'host.nav.calendar' | t }}</a>
+        </section>
+      }
+    }
+  } @else {
+    <div class="center-load"><span class="spinner"></span></div>
+  }
+</div>
+
+<app-sheet [open]="docOpen()" [title]="'host.manage.addDocument' | t" (closed)="docOpen.set(false)">
+  <div class="stack">
+    <div class="field">
+      <label for="doc-type">{{ 'host.manage.documentType' | t }}</label>
+      <select id="doc-type" [(ngModel)]="doc.type">
+        @for (t of documentTypes; track t) {
+          <option [value]="t">{{ 'documentType.' + t | t }}</option>
+        }
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="doc-number">{{ 'host.manage.documentNumber' | t }}</label>
+        <input id="doc-number" maxlength="50" [(ngModel)]="doc.number" />
+      </div>
+      <div class="field">
+        <label for="doc-exp">{{ 'host.manage.expiration' | t }}</label>
+        <input id="doc-exp" type="date" [min]="today" [(ngModel)]="doc.expiration" />
+      </div>
+    </div>
+    <app-file-picker [label]="'host.manage.documentFile' | t" [(file)]="docFile" />
+    <button type="button" class="btn block" [disabled]="working() || !docFile() || !doc.expiration" (click)="saveDocument()">
+      @if (working()) {
+        <span class="spinner"></span>
+      }
+      {{ 'host.manage.sendDocument' | t }}
+    </button>
+  </div>
+</app-sheet>
+
+<app-sheet [open]="blockOpen()" [title]="'host.manage.addBlock' | t" (closed)="blockOpen.set(false)">
+  <div class="stack">
+    <app-range-calendar [minDate]="today" [(start)]="blockStart" [(end)]="blockEnd" />
+    <div class="field">
+      <label for="block-notes">{{ 'host.manage.blockNotes' | t }}</label>
+      <input id="block-notes" maxlength="250" [(ngModel)]="blockNotes" [placeholder]="'host.manage.blockNotesPlaceholder' | t" />
+    </div>
+    <button type="button" class="btn block" [disabled]="working() || !blockStart()" (click)="saveBlock()">{{ 'host.manage.saveBlock' | t }}</button>
+  </div>
+</app-sheet>

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using VehicleRental.Domain.Core.Enums;
 using VehicleRental.Domain.Entities;
 using VehicleRental.Infrastructure.Context;
 using VehicleRental.Infrastructure.Core;
@@ -53,6 +54,33 @@ public sealed class VehicleInspectionRepository : BaseRepository<VehicleInspecti
         }
 
         var inspection = reservation.RegisterInspection(model.Type, model.Mileage, model.FuelLevelPercentage, model.Observations);
+        await SaveChangesAsync(cancellationToken);
+        return ToModel(inspection);
+    }
+
+    public async Task<VehicleInspectionModel> CreateWithEvidencesAsync(
+        VehicleInspectionCreateModel model,
+        IReadOnlyList<string> photoReferences,
+        CancellationToken cancellationToken = default)
+    {
+        var reservation = await Context.Reservations
+            .Include(r => r.Inspections)
+            .Include(r => r.Vehicle)
+            .FirstOrDefaultAsync(r => r.Id == model.ReservationId, cancellationToken)
+            ?? throw new EntityNotFoundException(nameof(Reservation), model.ReservationId);
+
+        var recordedMileage = reservation.Vehicle!.Mileage;
+        if (model.Mileage < recordedMileage)
+        {
+            throw InspectionException.MileageBelowVehicle(recordedMileage);
+        }
+
+        var inspection = reservation.RegisterInspection(model.Type, model.Mileage, model.FuelLevelPercentage, model.Observations);
+        foreach (var reference in photoReferences)
+        {
+            inspection.AddEvidence(reference, EvidenceType.Photo, null);
+        }
+
         await SaveChangesAsync(cancellationToken);
         return ToModel(inspection);
     }

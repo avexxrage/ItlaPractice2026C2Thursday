@@ -19,7 +19,14 @@ internal sealed class ReservationConfiguration : IEntityTypeConfiguration<Reserv
         builder.Property(r => r.RiskLevel).AsText();
         builder.Property(r => r.Status).AsText();
         builder.Property(r => r.CancellationReason).HasMaxLength(Reservation.CancellationReasonMaxLength);
+        builder.Property(r => r.Subtotal).AsMoney();
+        builder.Property(r => r.DiscountAmount).AsMoney();
+        builder.Property(r => r.DeliveryFee).AsMoney();
+        builder.Property(r => r.ExtraKmPrice).HasPrecision(12, 2);
+        builder.Property(r => r.DeliveryAddress).HasMaxLength(Reservation.DeliveryAddressMaxLength);
+        builder.Property(r => r.CancelledBy).HasConversion<string>().HasMaxLength(ConfigurationExtensions.EnumMaxLength);
         builder.Ignore(r => r.RentalDays);
+        builder.Ignore(r => r.ExtraKilometers);
 
         builder.HasOne(r => r.Vehicle)
             .WithMany(v => v.Reservations)

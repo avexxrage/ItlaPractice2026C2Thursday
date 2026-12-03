@@ -49,4 +49,14 @@ public abstract class Person : BaseEntity
 
         IdentificationNumber = normalized;
     }
+
+    /// <summary>Sustituye los datos personales por valores neutros (eliminación de la cuenta).</summary>
+    protected void ReplacePersonalData(string firstName, string lastName, string email, string phoneNumber, string identificationNumber)
+    {
+        FirstName = firstName;
+        LastName = lastName;
+        Email = email;
+        PhoneNumber = phoneNumber;
+        IdentificationNumber = identificationNumber;
+    }
 }

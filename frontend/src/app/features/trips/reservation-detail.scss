@@ -1,0 +1,164 @@
+.hero {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.thumb {
+  width: 110px;
+  height: 90px;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+.title {
+  font-size: 1.1rem;
+  margin: 6px 0 2px;
+}
+
+.status-note {
+  margin-top: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.when {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.when > div {
+  flex: 1;
+}
+
+.where {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.where > app-icon {
+  color: var(--brand);
+  margin-top: 2px;
+}
+
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 550;
+}
+
+.rep {
+  margin-top: 4px;
+}
+
+.good {
+  color: var(--success);
+}
+
+.warn {
+  color: var(--warning);
+}
+
+.km {
+  margin-top: 8px;
+}
+
+.deposit {
+  margin-top: 12px;
+}
+
+.inspection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.inspection .row app-icon {
+  vertical-align: -2px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.photo {
+  aspect-ratio: 1;
+  border-radius: var(--radius-s);
+}
+
+.claim {
+  margin-bottom: 10px;
+}
+
+.created {
+  margin-top: 24px;
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--brand);
+  min-height: 48px;
+}
+
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.picked,
+.add-photo {
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.picked {
+  border: 0;
+  padding: 0;
+  position: relative;
+  background: var(--surface-2);
+}
+
+.picked .remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.picked .name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-photo {
+  border: 2px dashed var(--border);
+  color: var(--text-2);
+}
