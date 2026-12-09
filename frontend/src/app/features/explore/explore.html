@@ -1,6 +1,6 @@
 <div class="page">
   <section class="hero">
-    <p class="eyebrow">{{ appName }}</p>
+    <app-brand class="hero-brand" />
     <h1>{{ 'explore.title' | t }}</h1>
     <p class="muted">{{ 'explore.subtitle' | t }}</p>
 
@@ -20,7 +20,12 @@
       <div class="search-row">
         <label class="select-pill">
           <app-icon name="pin" [size]="18" />
-          <select [ngModel]="filters().provincia" (ngModelChange)="update({ provincia: $event })" name="province" [attr.aria-label]="'explore.province' | t">
+          <select
+            [ngModel]="filters().provincia"
+            (ngModelChange)="update({ provincia: $event })"
+            name="province"
+            [attr.aria-label]="'explore.province' | t"
+          >
             <option value="">{{ 'explore.anyProvince' | t }}</option>
             @for (p of provinces(); track p) {
               <option [value]="p">{{ p }}</option>
@@ -30,7 +35,10 @@
         <button type="button" class="select-pill" (click)="openDates()">
           <app-icon name="calendar" [size]="18" />
           @if (filters().desde && filters().hasta) {
-            <span>{{ filters().desde | drDate: 'short' }} – {{ filters().hasta | drDate: 'short' }}</span>
+            <span
+              >{{ filters().desde | drDate: 'short' }} –
+              {{ filters().hasta | drDate: 'short' }}</span
+            >
           } @else {
             <span>{{ 'explore.anyDates' | t }}</span>
           }
@@ -40,9 +48,23 @@
   </section>
 
   <div class="chips categories" role="toolbar" [attr.aria-label]="'explore.category' | t">
-    <button type="button" class="chip" [class.on]="!filters().categoria" (click)="update({ categoria: '' })">{{ 'explore.all' | t }}</button>
+    <button
+      type="button"
+      class="chip"
+      [class.on]="!filters().categoria"
+      [attr.aria-pressed]="!filters().categoria"
+      (click)="update({ categoria: '' })"
+    >
+      {{ 'explore.all' | t }}
+    </button>
     @for (c of categories; track c) {
-      <button type="button" class="chip" [class.on]="filters().categoria === c" (click)="update({ categoria: filters().categoria === c ? '' : c })">
+      <button
+        type="button"
+        class="chip"
+        [class.on]="filters().categoria === c"
+        [attr.aria-pressed]="filters().categoria === c"
+        (click)="update({ categoria: filters().categoria === c ? '' : c })"
+      >
         {{ 'category.' + c | t }}
       </button>
     }
@@ -55,10 +77,42 @@
         <span class="count">{{ extraFilterCount() }}</span>
       }
     </button>
-    <button type="button" class="chip" [class.on]="filters().instantanea" (click)="toggle('instantanea')"><app-icon name="bolt" [size]="16" />{{ 'explore.instant' | t }}</button>
-    <button type="button" class="chip" [class.on]="filters().entrega" (click)="toggle('entrega')"><app-icon name="truck" [size]="16" />{{ 'explore.delivery' | t }}</button>
-    <button type="button" class="chip" [class.on]="filters().aeropuerto" (click)="toggle('aeropuerto')"><app-icon name="plane" [size]="16" />{{ 'explore.airport' | t }}</button>
-    <button type="button" class="chip" [class.on]="filters().plataformas" (click)="toggle('plataformas')"><app-icon name="route" [size]="16" />{{ 'explore.rideshare' | t }}</button>
+    <button
+      type="button"
+      class="chip"
+      [class.on]="filters().instantanea"
+      [attr.aria-pressed]="!!filters().instantanea"
+      (click)="toggle('instantanea')"
+    >
+      <app-icon name="bolt" [size]="16" />{{ 'explore.instant' | t }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [class.on]="filters().entrega"
+      [attr.aria-pressed]="!!filters().entrega"
+      (click)="toggle('entrega')"
+    >
+      <app-icon name="truck" [size]="16" />{{ 'explore.delivery' | t }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [class.on]="filters().aeropuerto"
+      [attr.aria-pressed]="!!filters().aeropuerto"
+      (click)="toggle('aeropuerto')"
+    >
+      <app-icon name="plane" [size]="16" />{{ 'explore.airport' | t }}
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [class.on]="filters().plataformas"
+      [attr.aria-pressed]="!!filters().plataformas"
+      (click)="toggle('plataformas')"
+    >
+      <app-icon name="route" [size]="16" />{{ 'explore.rideshare' | t }}
+    </button>
   </div>
 
   <div class="results-head row between">
@@ -81,11 +135,15 @@
     </div>
   } @else if (error()) {
     <app-empty icon="alert" [title]="'errors.loadTitle' | t" [text]="'errors.network' | t">
-      <button type="button" class="btn secondary" (click)="retry()"><app-icon name="refresh" [size]="18" />{{ 'common.retry' | t }}</button>
+      <button type="button" class="btn secondary" (click)="retry()">
+        <app-icon name="refresh" [size]="18" />{{ 'common.retry' | t }}
+      </button>
     </app-empty>
   } @else if (items().length === 0) {
     <app-empty icon="search" [title]="'explore.noResults' | t" [text]="'explore.noResultsText' | t">
-      <button type="button" class="btn secondary" (click)="clearAll()">{{ 'explore.clearFilters' | t }}</button>
+      <button type="button" class="btn secondary" (click)="clearAll()">
+        {{ 'explore.clearFilters' | t }}
+      </button>
     </app-empty>
   } @else {
     <div class="results">
@@ -150,7 +208,14 @@
   <p class="muted small hint">{{ 'explore.datesHint' | t }}</p>
   <div class="sheet-actions">
     <button type="button" class="btn ghost" (click)="clearDates()">{{ 'common.clear' | t }}</button>
-    <button type="button" class="btn" [disabled]="!draftStart() || !draftEnd()" (click)="applyDates()">{{ 'common.apply' | t }}</button>
+    <button
+      type="button"
+      class="btn"
+      [disabled]="!draftStart() || !draftEnd()"
+      (click)="applyDates()"
+    >
+      {{ 'common.apply' | t }}
+    </button>
   </div>
 </app-sheet>
 
@@ -167,28 +232,76 @@
     <div class="grid-2">
       <div class="field">
         <label for="f-min">{{ 'explore.minPrice' | t }}</label>
-        <input id="f-min" type="number" inputmode="numeric" min="0" [(ngModel)]="draft.min" name="min" placeholder="RD$" />
+        <input
+          id="f-min"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          [(ngModel)]="draft.min"
+          name="min"
+          placeholder="RD$"
+        />
       </div>
       <div class="field">
         <label for="f-max">{{ 'explore.maxPrice' | t }}</label>
-        <input id="f-max" type="number" inputmode="numeric" min="0" [(ngModel)]="draft.max" name="max" placeholder="RD$" />
+        <input
+          id="f-max"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          [(ngModel)]="draft.max"
+          name="max"
+          placeholder="RD$"
+        />
       </div>
     </div>
     <div class="field">
       <span class="label">{{ 'vehicle.transmission' | t }}</span>
       <div class="chips wrap">
-        <button type="button" class="chip" [class.on]="!draft.caja" (click)="draft.caja = ''">{{ 'explore.any' | t }}</button>
+        <button
+          type="button"
+          class="chip"
+          [class.on]="!draft.caja"
+          [attr.aria-pressed]="!draft.caja"
+          (click)="draft.caja = ''"
+        >
+          {{ 'explore.any' | t }}
+        </button>
         @for (t of transmissions; track t) {
-          <button type="button" class="chip" [class.on]="draft.caja === t" (click)="draft.caja = t">{{ 'transmission.' + t | t }}</button>
+          <button
+            type="button"
+            class="chip"
+            [class.on]="draft.caja === t"
+            [attr.aria-pressed]="draft.caja === t"
+            (click)="draft.caja = t"
+          >
+            {{ 'transmission.' + t | t }}
+          </button>
         }
       </div>
     </div>
     <div class="field">
       <span class="label">{{ 'vehicle.fuel' | t }}</span>
       <div class="chips wrap">
-        <button type="button" class="chip" [class.on]="!draft.combustible" (click)="draft.combustible = ''">{{ 'explore.any' | t }}</button>
+        <button
+          type="button"
+          class="chip"
+          [class.on]="!draft.combustible"
+          [attr.aria-pressed]="!draft.combustible"
+          (click)="draft.combustible = ''"
+        >
+          {{ 'explore.any' | t }}
+        </button>
         @for (f of fuels; track f) {
-          <button type="button" class="chip" [class.on]="draft.combustible === f" (click)="draft.combustible = f">{{ 'fuel.' + f | t }}</button>
+          <button
+            type="button"
+            class="chip"
+            [class.on]="draft.combustible === f"
+            [attr.aria-pressed]="draft.combustible === f"
+            (click)="draft.combustible = f"
+          >
+            {{ 'fuel.' + f | t }}
+          </button>
         }
       </div>
     </div>
@@ -196,13 +309,25 @@
       <span class="label">{{ 'explore.minSeats' | t }}</span>
       <div class="chips wrap">
         @for (n of [null, 4, 5, 7, 8]; track $index) {
-          <button type="button" class="chip" [class.on]="draft.asientos === n" (click)="draft.asientos = n">{{ n === null ? ('explore.any' | t) : n + '+' }}</button>
+          <button
+            type="button"
+            class="chip"
+            [class.on]="draft.asientos === n"
+            [attr.aria-pressed]="draft.asientos === n"
+            (click)="draft.asientos = n"
+          >
+            {{ n === null ? ('explore.any' | t) : n + '+' }}
+          </button>
         }
       </div>
     </div>
   </div>
   <div class="sheet-actions">
-    <button type="button" class="btn ghost" (click)="resetFilters()">{{ 'common.clear' | t }}</button>
-    <button type="button" class="btn" (click)="applyFilters()">{{ 'explore.showResults' | t }}</button>
+    <button type="button" class="btn ghost" (click)="resetFilters()">
+      {{ 'common.clear' | t }}
+    </button>
+    <button type="button" class="btn" (click)="applyFilters()">
+      {{ 'explore.showResults' | t }}
+    </button>
   </div>
 </app-sheet>

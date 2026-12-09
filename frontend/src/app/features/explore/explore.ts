@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
@@ -20,11 +28,17 @@ import {
 } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { RangeCalendar } from '../../shared/range-calendar';
+import { Brand } from '../../shared/brand';
 import { EmptyState, Sheet } from '../../shared/ui';
 import { VehicleCard } from '../../shared/vehicle-card';
-import { environment } from '../../../environments/environment';
 
-const SORTS: VehicleSortOption[] = ['Recommended', 'PriceAscending', 'PriceDescending', 'TopRated', 'Newest'];
+const SORTS: VehicleSortOption[] = [
+  'Recommended',
+  'PriceAscending',
+  'PriceDescending',
+  'TopRated',
+  'Newest',
+];
 const PAGE_SIZE = 12;
 
 /** Filtros que viven en la dirección (para volver atrás sin perder la búsqueda). */
@@ -47,7 +61,8 @@ interface Filters {
 }
 
 function readFilters(params: Params): Filters {
-  const num = (v: unknown) => (v === undefined || v === null || v === '' || Number.isNaN(Number(v)) ? null : Number(v));
+  const num = (v: unknown) =>
+    v === undefined || v === null || v === '' || Number.isNaN(Number(v)) ? null : Number(v);
   const flag = (v: unknown) => v === '1' || v === 'true';
   return {
     q: params['q'] ?? '',
@@ -71,7 +86,12 @@ function readFilters(params: Params): Filters {
 function toParams(filters: Filters): Params {
   const params: Params = {};
   for (const [key, value] of Object.entries(filters)) {
-    if (value === '' || value === null || value === false || (key === 'orden' && value === 'Recommended')) {
+    if (
+      value === '' ||
+      value === null ||
+      value === false ||
+      (key === 'orden' && value === 'Recommended')
+    ) {
       continue;
     }
 
@@ -84,7 +104,18 @@ function toParams(filters: Filters): Params {
 @Component({
   selector: 'app-explore',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, VehicleCard, Sheet, RangeCalendar, EmptyState, TranslatePipe, DrDatePipe],
+  imports: [
+    FormsModule,
+    RouterLink,
+    Icon,
+    Brand,
+    VehicleCard,
+    Sheet,
+    RangeCalendar,
+    EmptyState,
+    TranslatePipe,
+    DrDatePipe,
+  ],
   templateUrl: './explore.html',
   styleUrl: './explore.scss',
 })
@@ -93,7 +124,6 @@ export class ExplorePage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly auth = inject(AuthService);
-  protected readonly appName = environment.appName;
   protected readonly categories = VEHICLE_CATEGORIES;
   protected readonly transmissions = TRANSMISSIONS;
   protected readonly fuels = FUEL_TYPES;
@@ -121,7 +151,14 @@ export class ExplorePage {
   protected readonly hasMore = computed(() => this.items().length < this.total());
   protected readonly extraFilterCount = computed(() => {
     const f = this.filters();
-    return [f.caja, f.combustible, f.asientos, f.min, f.max, f.orden !== 'Recommended' ? f.orden : ''].filter((v) => v !== '' && v !== null).length;
+    return [
+      f.caja,
+      f.combustible,
+      f.asientos,
+      f.min,
+      f.max,
+      f.orden !== 'Recommended' ? f.orden : '',
+    ].filter((v) => v !== '' && v !== null).length;
   });
 
   /** Fechas para pasar al detalle del vehículo. */
@@ -189,7 +226,15 @@ export class ExplorePage {
   }
 
   protected resetFilters(): void {
-    this.draft = { ...this.draft, caja: '', combustible: '', asientos: null, min: null, max: null, orden: 'Recommended' };
+    this.draft = {
+      ...this.draft,
+      caja: '',
+      combustible: '',
+      asientos: null,
+      min: null,
+      max: null,
+      orden: 'Recommended',
+    };
   }
 
   protected clearAll(): void {
@@ -229,10 +274,16 @@ export class ExplorePage {
       pageSize: PAGE_SIZE,
     };
 
+    let stale = false;
     try {
-      const result = await this.api.get<PagedResult<VehicleCardModel>>('api/vehicles', request as Record<string, string | number | boolean | undefined>);
-      // Si los filtros cambiaron mientras cargaba, se descarta esta respuesta.
+      const result = await this.api.get<PagedResult<VehicleCardModel>>(
+        'api/vehicles',
+        request as Record<string, string | number | boolean | undefined>,
+      );
+      // Si los filtros cambiaron mientras cargaba, se descarta esta respuesta
+      // (y no se quita el indicador de carga, que pertenece a la búsqueda nueva).
       if (filters !== this.filters()) {
+        stale = true;
         return;
       }
 
@@ -240,6 +291,11 @@ export class ExplorePage {
       this.total.set(result.total);
       this.page.set(page);
     } catch (error) {
+      if (filters !== this.filters()) {
+        stale = true;
+        return;
+      }
+
       if (first) {
         this.items.set([]);
         this.total.set(0);
@@ -247,8 +303,10 @@ export class ExplorePage {
 
       this.error.set(statusOf(error) !== 400);
     } finally {
-      this.loading.set(false);
-      this.loadingMore.set(false);
+      if (!stale) {
+        this.loading.set(false);
+        this.loadingMore.set(false);
+      }
     }
   }
 }

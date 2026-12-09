@@ -15,10 +15,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.rueda.alquiler"
+    namespace = "com.carikeys.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.rueda.alquiler"
+        applicationId "com.carikeys.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0.0"

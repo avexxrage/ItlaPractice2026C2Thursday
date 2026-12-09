@@ -31,7 +31,9 @@ export function addDays(date: string, days: number): string {
 }
 
 export function daysBetween(start: string, end: string): number {
-  return Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000);
+  return Math.round(
+    (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000,
+  );
 }
 
 export function formatMoney(value: number | null | undefined, locale = 'es-DO'): string {
@@ -39,14 +41,17 @@ export function formatMoney(value: number | null | undefined, locale = 'es-DO'):
     return '—';
   }
 
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: 'DOP',
-    currencyDisplay: 'symbol',
-    maximumFractionDigits: value % 1 === 0 ? 0 : 2,
-  })
-    .format(value)
-    .replace('DOP', 'RD$');
+  return (
+    new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: 'DOP',
+      currencyDisplay: 'symbol',
+      maximumFractionDigits: value % 1 === 0 ? 0 : 2,
+    })
+      .format(value)
+      // Mismo formato en español e inglés: "RD$3,500".
+      .replace(/DOP\s*|RD\$\s*/, 'RD$')
+  );
 }
 
 /** RD$ 3,500 */
@@ -70,7 +75,11 @@ const DATE_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   month: { month: 'long', year: 'numeric' },
 };
 
-export function formatDate(value: string | null | undefined, style: DateStyle = 'date', locale = 'es-DO'): string {
+export function formatDate(
+  value: string | null | undefined,
+  style: DateStyle = 'date',
+  locale = 'es-DO',
+): string {
   if (!value) {
     return '—';
   }
@@ -82,7 +91,10 @@ export function formatDate(value: string | null | undefined, style: DateStyle = 
     return '—';
   }
 
-  return new Intl.DateTimeFormat(locale, { ...DATE_OPTIONS[style], timeZone: dateOnly ? 'UTC' : DR_TIME_ZONE }).format(date);
+  return new Intl.DateTimeFormat(locale, {
+    ...DATE_OPTIONS[style],
+    timeZone: dateOnly ? 'UTC' : DR_TIME_ZONE,
+  }).format(date);
 }
 
 @Pipe({ name: 'drDate', pure: false })

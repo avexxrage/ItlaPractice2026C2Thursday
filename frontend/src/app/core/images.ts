@@ -32,7 +32,9 @@ export async function prepareUpload(file: File, maxSide = 1600, quality = 0.82):
       bitmap.close();
     }
 
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', quality),
+    );
     if (!blob || (blob.size >= file.size && IMAGE_TYPES.includes(file.type))) {
       return file;
     }
@@ -67,4 +69,18 @@ async function loadImage(file: File): Promise<ImageBitmap | HTMLImageElement> {
 export async function prepareUploads(files: FileList | File[] | null | undefined): Promise<File[]> {
   const list = files ? Array.from(files) : [];
   return Promise.all(list.map((file) => prepareUpload(file)));
+}
+
+/** Separa las fotos aceptadas de las que pasan del límite de cantidad o de tamaño. */
+export function limitUploads(
+  files: File[],
+  room: number,
+): { accepted: File[]; tooLarge: number; overLimit: number } {
+  const sized = files.filter((file) => file.size <= MAX_UPLOAD_BYTES);
+  const accepted = sized.slice(0, Math.max(0, room));
+  return {
+    accepted,
+    tooLarge: files.length - sized.length,
+    overLimit: sized.length - accepted.length,
+  };
 }

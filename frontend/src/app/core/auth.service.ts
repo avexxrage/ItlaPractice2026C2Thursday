@@ -7,6 +7,8 @@ import { Api, apiUrl } from './api';
 import { AuthResponse, RegisterRequest, SessionUser } from './models';
 
 const REFRESH_KEY = 'session.refresh';
+/** Tiempo máximo que la app espera al servidor al abrir, para no quedarse en la pantalla de inicio. */
+const STARTUP_TIMEOUT_MS = 6000;
 
 /**
  * Sesión del usuario. El token de acceso (30 min) vive solo en memoria;
@@ -22,6 +24,8 @@ export class AuthService {
   private accessToken: string | null = null;
   private accessExpiresAt = 0;
   private refreshing: Promise<boolean> | null = null;
+  /** Hay una sesión guardada en el dispositivo (aunque aún no se haya podido renovar). */
+  private storedSession = false;
 
   readonly user = signal<SessionUser | null>(null);
   readonly ready = signal(false);
@@ -39,7 +43,11 @@ export class AuthService {
     try {
       const saved = await this.readRefreshToken();
       if (saved) {
-        await this.refresh();
+        // Si la red está lenta, la app abre igual y la sesión se recupera en segundo plano.
+        await Promise.race([
+          this.refresh(),
+          new Promise((resolve) => setTimeout(resolve, STARTUP_TIMEOUT_MS)),
+        ]);
       }
     } finally {
       this.ready.set(true);
@@ -82,7 +90,11 @@ export class AuthService {
 
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
     const refreshToken = (await this.readRefreshToken()) ?? '';
-    const response = await this.api.post<AuthResponse>('api/auth/change-password', { currentPassword, newPassword, refreshToken });
+    const response = await this.api.post<AuthResponse>('api/auth/change-password', {
+      currentPassword,
+      newPassword,
+      refreshToken,
+    });
     await this.setSession(response);
   }
 
@@ -100,13 +112,25 @@ export class AuthService {
     return user;
   }
 
+  /**
+   * Confirma que hay sesión. Si la app abrió sin conexión, intenta recuperar
+   * la sesión guardada antes de mandar al usuario a "Entrar".
+   */
+  async ensureSession(): Promise<boolean> {
+    if (!this.isLoggedIn() && this.storedSession) {
+      await this.refresh();
+    }
+
+    return this.isLoggedIn();
+  }
+
   /** Token válido para la próxima petición; lo renueva si está por vencer. */
   async validToken(): Promise<string | null> {
     if (this.accessToken && Date.now() < this.accessExpiresAt - 30_000) {
       return this.accessToken;
     }
 
-    if (!this.user() && !this.accessToken) {
+    if (!this.user() && !this.accessToken && !this.storedSession) {
       return null;
     }
 
@@ -126,7 +150,9 @@ export class AuthService {
     }
 
     try {
-      const response = await firstValueFrom(this.raw.post<AuthResponse>(apiUrl('api/auth/refresh'), { refreshToken }));
+      const response = await firstValueFrom(
+        this.raw.post<AuthResponse>(apiUrl('api/auth/refresh'), { refreshToken }),
+      );
       await this.setSession(response);
       return true;
     } catch (error: unknown) {
@@ -149,13 +175,16 @@ export class AuthService {
 
   private async readRefreshToken(): Promise<string | null> {
     try {
-      return (await Preferences.get({ key: REFRESH_KEY })).value;
+      const value = (await Preferences.get({ key: REFRESH_KEY })).value;
+      this.storedSession = !!value;
+      return value;
     } catch {
       return null;
     }
   }
 
   private async writeRefreshToken(value: string | null): Promise<void> {
+    this.storedSession = !!value;
     try {
       if (value) {
         await Preferences.set({ key: REFRESH_KEY, value });

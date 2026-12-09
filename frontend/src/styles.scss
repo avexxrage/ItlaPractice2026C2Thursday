@@ -5,12 +5,13 @@
   --brand-strong: #075c47;
   --brand-soft: #e3f4ee;
   --accent: #ff6a3d;
+  --accent-strong: #cc4519;
   --accent-soft: #ffece5;
   --danger: #c62f2f;
   --danger-soft: #fdeaea;
-  --warning: #a86200;
+  --warning: #965700;
   --warning-soft: #fff3dc;
-  --success: #17803d;
+  --success: #146c34;
   --success-soft: #e5f6ea;
   --info: #2459c9;
   --info-soft: #e8efff;
@@ -20,10 +21,13 @@
   --surface-2: #f4f5f4;
   --surface-3: #eaecea;
   --border: #e2e4e2;
+  --input-border: #8a948f;
   --text: #17201c;
   --text-2: #4d5852;
-  --text-3: #87918c;
+  --text-3: #636c67;
   --on-brand: #ffffff;
+  /* Texto sobre colores fuertes (acento, peligro, avisos). */
+  --on-strong: #ffffff;
   --star: #f2a516;
 
   --radius-s: 8px;
@@ -35,6 +39,7 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --page-max: 1080px;
+  --font-brand: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   color-scheme: light;
 }
@@ -45,6 +50,7 @@
     --brand-strong: #49c9a1;
     --brand-soft: #123a30;
     --accent: #ff8059;
+    --accent-strong: #ff8059;
     --accent-soft: #3f2219;
     --danger: #ff6b6b;
     --danger-soft: #3d1c1c;
@@ -60,10 +66,12 @@
     --surface-2: #1e2622;
     --surface-3: #27302b;
     --border: #2c3631;
+    --input-border: #66726c;
     --text: #edf2ef;
     --text-2: #b4bfb9;
-    --text-3: #7d8984;
+    --text-3: #8b9792;
     --on-brand: #06120d;
+    --on-strong: #06120d;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
     --shadow-up: 0 -4px 20px rgba(0, 0, 0, 0.4);
 
@@ -83,7 +91,14 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
   font-size: 16px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
@@ -106,8 +121,10 @@ h4 {
 }
 
 h1 {
+  font-family: var(--font-brand);
   font-size: 1.6rem;
-  font-weight: 750;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 h2 {
@@ -279,7 +296,10 @@ img {
   font-weight: 650;
   cursor: pointer;
   text-align: center;
-  transition: background 0.15s, transform 0.05s, opacity 0.15s;
+  transition:
+    background 0.15s,
+    transform 0.05s,
+    opacity 0.15s;
   user-select: none;
   white-space: nowrap;
 }
@@ -302,13 +322,13 @@ img {
 }
 
 .btn.accent {
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--on-strong);
 }
 
 .btn.accent:hover:not(:disabled) {
   filter: brightness(0.95);
-  background: var(--accent);
+  background: var(--accent-strong);
 }
 
 .btn.secondary {
@@ -332,7 +352,7 @@ img {
 
 .btn.danger {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-strong);
 }
 
 .btn.danger-outline {
@@ -342,7 +362,7 @@ img {
 }
 
 .btn.small {
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 14px;
   font-size: 0.9rem;
   border-radius: var(--radius-s);
@@ -351,8 +371,8 @@ img {
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 0;
   background: transparent;
@@ -373,7 +393,9 @@ img {
 .link-btn {
   background: none;
   border: 0;
-  padding: 0;
+  /* Área táctil más grande sin mover el texto. */
+  padding: 10px 6px;
+  margin: -10px -6px;
   color: var(--brand);
   font-weight: 600;
   cursor: pointer;
@@ -402,17 +424,23 @@ img {
   min-height: 48px;
   padding: 12px 14px;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
+  border: 1px solid var(--input-border);
   background: var(--surface);
   color: var(--text);
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
   appearance: none;
 }
 
 .field select {
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-3) 50%),
+    linear-gradient(135deg, var(--text-3) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
   background-size: 5px 5px;
   background-repeat: no-repeat;
   padding-right: 34px;
@@ -428,13 +456,16 @@ img {
 .field select:focus,
 .field textarea:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px var(--brand-soft);
+  box-shadow:
+    0 0 0 1px var(--brand),
+    0 0 0 4px var(--brand-soft);
 }
 
 .field.invalid input,
 .field.invalid select,
 .field.invalid textarea {
   border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
 }
 
 .field .error {
@@ -619,9 +650,9 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 14px;
-  border-radius: 18px;
+  border-radius: 20px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -678,7 +709,7 @@ img {
 
 .badge.accent {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 
 .notice {
@@ -773,7 +804,12 @@ img {
 /* ---------- Esqueletos de carga ---------- */
 
 .skeleton {
-  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    var(--surface-3) 50%,
+    var(--surface-2) 100%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite linear;
   border-radius: var(--radius);

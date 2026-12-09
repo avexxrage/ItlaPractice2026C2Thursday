@@ -1,12 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { DrDatePipe, MoneyPipe, addDays, drToUtcIso, drToday } from '../../core/format';
-import { prepareUploads } from '../../core/images';
+import { limitUploads, prepareUploads } from '../../core/images';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { TranslateService } from '../../core/i18n/translate.service';
-import { AvailabilityBlock, DOCUMENT_TYPES, DocumentType, HostVehicle, VehicleDetail, VehicleDocument, VehiclePhoto } from '../../core/models';
+import {
+  AvailabilityBlock,
+  DOCUMENT_TYPES,
+  DocumentType,
+  HostVehicle,
+  VehicleDetail,
+  VehicleDocument,
+  VehiclePhoto,
+} from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { DialogService } from '../../shared/dialog.service';
 import { FileImage, openPrivateFile } from '../../shared/file-image';
@@ -21,7 +38,20 @@ const MAX_PHOTOS = 10;
 @Component({
   selector: 'app-vehicle-manage',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, FileImage, FilePicker, Icon, RangeCalendar, PageHead, Sheet, StatusBadge, TranslatePipe, MoneyPipe, DrDatePipe],
+  imports: [
+    FormsModule,
+    RouterLink,
+    FileImage,
+    FilePicker,
+    Icon,
+    RangeCalendar,
+    PageHead,
+    Sheet,
+    StatusBadge,
+    TranslatePipe,
+    MoneyPipe,
+    DrDatePipe,
+  ],
   templateUrl: './vehicle-manage.html',
   styleUrl: './vehicle-manage.scss',
 })
@@ -65,14 +95,21 @@ export class VehicleManagePage {
     return {
       location: !!(v?.province && v.city && v.pickupAddress),
       photos: this.photos().length > 0,
-      documents: this.documents().some((d) => d.documentType === 'Registration') && this.documents().some((d) => d.documentType === 'Insurance'),
+      documents:
+        this.documents().some((d) => d.documentType === 'Registration') &&
+        this.documents().some((d) => d.documentType === 'Insurance'),
     };
   });
 
   constructor() {
     effect(() => {
       const tab = this.tab();
-      if (tab === 'fotos' || tab === 'documentos' || tab === 'disponibilidad' || tab === 'resumen') {
+      if (
+        tab === 'fotos' ||
+        tab === 'documentos' ||
+        tab === 'disponibilidad' ||
+        tab === 'resumen'
+      ) {
         untracked(() => this.current.set(tab));
       }
     });
@@ -93,7 +130,9 @@ export class VehicleManagePage {
   protected async setStatus(action: 'publish' | 'pause' | 'maintenance'): Promise<void> {
     this.working.set(true);
     try {
-      this.vehicle.set(await this.api.post<HostVehicle>(`api/host/vehicles/${this.id()}/${action}`));
+      this.vehicle.set(
+        await this.api.post<HostVehicle>(`api/host/vehicles/${this.id()}/${action}`),
+      );
       this.toast.success(this.i18n.t(`host.manage.${action}Done`));
     } catch (error) {
       this.toast.error(error);
@@ -124,8 +163,14 @@ export class VehicleManagePage {
   protected async addPhotos(event: Event): Promise<void> {
     const inputEl = event.target as HTMLInputElement;
     const room = MAX_PHOTOS - this.photos().length;
-    const files = (await prepareUploads(inputEl.files)).slice(0, Math.max(0, room));
+    const {
+      accepted: files,
+      tooLarge,
+      overLimit,
+    } = limitUploads(await prepareUploads(inputEl.files), room);
     inputEl.value = '';
+    if (tooLarge) this.toast.info(this.i18n.t('upload.tooLarge'));
+    if (overLimit) this.toast.info(this.i18n.t('upload.maxPhotos', { max: MAX_PHOTOS }));
     if (!files.length) return;
 
     const form = new FormData();
@@ -135,7 +180,9 @@ export class VehicleManagePage {
 
     this.uploading.set(true);
     try {
-      this.photos.set(await this.api.post<VehiclePhoto[]>(`api/host/vehicles/${this.id()}/photos`, form));
+      this.photos.set(
+        await this.api.post<VehiclePhoto[]>(`api/host/vehicles/${this.id()}/photos`, form),
+      );
       await this.refreshVehicle();
     } catch (error) {
       this.toast.error(error);
@@ -146,7 +193,11 @@ export class VehicleManagePage {
 
   protected async setCover(photo: VehiclePhoto): Promise<void> {
     try {
-      this.photos.set(await this.api.post<VehiclePhoto[]>(`api/host/vehicles/${this.id()}/photos/${photo.id}/cover`));
+      this.photos.set(
+        await this.api.post<VehiclePhoto[]>(
+          `api/host/vehicles/${this.id()}/photos/${photo.id}/cover`,
+        ),
+      );
       await this.refreshVehicle();
     } catch (error) {
       this.toast.error(error);
@@ -154,10 +205,16 @@ export class VehicleManagePage {
   }
 
   protected async removePhoto(photo: VehiclePhoto): Promise<void> {
-    const ok = await this.dialog.confirm({ title: this.i18n.t('host.manage.removePhoto'), confirmText: this.i18n.t('common.delete'), danger: true });
+    const ok = await this.dialog.confirm({
+      title: this.i18n.t('host.manage.removePhoto'),
+      confirmText: this.i18n.t('common.delete'),
+      danger: true,
+    });
     if (!ok) return;
     try {
-      this.photos.set(await this.api.delete<VehiclePhoto[]>(`api/host/vehicles/${this.id()}/photos/${photo.id}`));
+      this.photos.set(
+        await this.api.delete<VehiclePhoto[]>(`api/host/vehicles/${this.id()}/photos/${photo.id}`),
+      );
       await this.refreshVehicle();
     } catch (error) {
       this.toast.error(error);
@@ -183,7 +240,9 @@ export class VehicleManagePage {
     this.working.set(true);
     try {
       await this.api.post<VehicleDocument>(`api/host/vehicles/${this.id()}/documents`, form);
-      this.documents.set(await this.api.get<VehicleDocument[]>(`api/host/vehicles/${this.id()}/documents`));
+      this.documents.set(
+        await this.api.get<VehicleDocument[]>(`api/host/vehicles/${this.id()}/documents`),
+      );
       this.docOpen.set(false);
       this.toast.success(this.i18n.t('host.manage.documentSent'));
     } catch (error) {
@@ -200,7 +259,11 @@ export class VehicleManagePage {
   }
 
   protected async removeDocument(doc: VehicleDocument): Promise<void> {
-    const ok = await this.dialog.confirm({ title: this.i18n.t('host.manage.removeDocument'), confirmText: this.i18n.t('common.delete'), danger: true });
+    const ok = await this.dialog.confirm({
+      title: this.i18n.t('host.manage.removeDocument'),
+      confirmText: this.i18n.t('common.delete'),
+      danger: true,
+    });
     if (!ok) return;
     try {
       await this.api.delete(`api/host/vehicles/${this.id()}/documents/${doc.id}`);
@@ -211,6 +274,11 @@ export class VehicleManagePage {
   }
 
   // ---------- Bloqueos ----------
+
+  /** Los bloqueos se guardan con fin exclusivo; se muestra el último día bloqueado. */
+  protected lastBlockedDay(endDate: string): string {
+    return new Date(Date.parse(endDate) - 1).toISOString();
+  }
 
   protected openBlock(): void {
     this.blockStart.set(null);
@@ -231,7 +299,11 @@ export class VehicleManagePage {
         endDate: drToUtcIso(end),
         notes: this.blockNotes.trim() || null,
       });
-      this.blocks.set((await this.api.get<AvailabilityBlock[]>(`api/host/vehicles/${this.id()}/blocks`)).filter((b) => !b.isAvailable));
+      this.blocks.set(
+        (await this.api.get<AvailabilityBlock[]>(`api/host/vehicles/${this.id()}/blocks`)).filter(
+          (b) => !b.isAvailable,
+        ),
+      );
       this.blockOpen.set(false);
       this.toast.success(this.i18n.t('host.manage.blockSaved'));
     } catch (error) {

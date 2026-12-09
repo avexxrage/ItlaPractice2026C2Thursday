@@ -2,8 +2,8 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 // El identificador (appId) no se puede cambiar después de publicar en Google Play.
 const config: CapacitorConfig = {
-  appId: 'com.rueda.alquiler',
-  appName: 'Rueda',
+  appId: 'com.carikeys.app',
+  appName: 'CariKeys',
   webDir: 'dist/frontend/browser',
   android: {
     allowMixedContent: false,

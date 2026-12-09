@@ -43,7 +43,9 @@ export class ToastService {
     }
 
     const problem = problemOf(error);
-    const firstField = problem?.errors ? Object.values(problem.errors).find((m) => m?.length)?.[0] : undefined;
+    const firstField = problem?.errors
+      ? Object.values(problem.errors).find((m) => m?.length)?.[0]
+      : undefined;
     if (firstField) {
       return firstField;
     }
@@ -74,6 +76,6 @@ export class ToastService {
   private show(kind: Toast['kind'], text: string): void {
     const id = this.nextId++;
     this.toasts.update((list) => [...list.slice(-2), { id, kind, text }]);
-    setTimeout(() => this.dismiss(id), kind === 'error' ? 6000 : 3500);
+    setTimeout(() => this.dismiss(id), kind === 'error' ? 8000 : 4000);
   }
 }

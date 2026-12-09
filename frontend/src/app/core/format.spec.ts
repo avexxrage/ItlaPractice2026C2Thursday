@@ -30,6 +30,11 @@ describe('formatMoney', () => {
     expect(text).not.toContain('DOP');
   });
 
+  it('se escribe igual en español e inglés', () => {
+    expect(formatMoney(3500, 'en-US')).toBe(formatMoney(3500, 'es-DO'));
+    expect(formatMoney(3500, 'es-DO').startsWith('RD$3')).toBe(true);
+  });
+
   it('usa guion cuando no hay monto', () => {
     expect(formatMoney(null)).toBe('—');
   });

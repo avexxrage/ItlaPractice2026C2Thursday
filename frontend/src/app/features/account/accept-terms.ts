@@ -10,12 +10,13 @@ import { LegalDocument, SessionUser } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
 import { Markdown } from '../../shared/markdown';
+import { LoadError } from '../../shared/ui';
 
 /** Se muestra cuando cambian los Términos o la Política: hay que aceptarlos para seguir. */
 @Component({
   selector: 'app-accept-terms',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Icon, Markdown, TranslatePipe],
+  imports: [FormsModule, Icon, LoadError, Markdown, TranslatePipe],
   template: `
     <div class="page narrow">
       <div class="intro">
@@ -24,9 +25,27 @@ import { Markdown } from '../../shared/markdown';
         <p class="muted">{{ 'terms.updatedText' | t }}</p>
       </div>
       @if (terms() && privacy()) {
-        <div class="tabs">
-          <button type="button" class="tab" [class.on]="tab() === 'terms'" (click)="tab.set('terms')">{{ 'legal.terms' | t }}</button>
-          <button type="button" class="tab" [class.on]="tab() === 'privacy'" (click)="tab.set('privacy')">{{ 'legal.privacy' | t }}</button>
+        <div class="tabs" role="tablist">
+          <button
+            type="button"
+            class="tab"
+            role="tab"
+            [class.on]="tab() === 'terms'"
+            [attr.aria-selected]="tab() === 'terms'"
+            (click)="tab.set('terms')"
+          >
+            {{ 'legal.terms' | t }}
+          </button>
+          <button
+            type="button"
+            class="tab"
+            role="tab"
+            [class.on]="tab() === 'privacy'"
+            [attr.aria-selected]="tab() === 'privacy'"
+            (click)="tab.set('privacy')"
+          >
+            {{ 'legal.privacy' | t }}
+          </button>
         </div>
         <div class="doc card">
           <app-markdown [source]="(tab() === 'terms' ? terms() : privacy())!.content" />
@@ -41,18 +60,45 @@ import { Markdown } from '../../shared/markdown';
           }
           {{ 'terms.continue' | t }}
         </button>
-        <button type="button" class="btn ghost block" (click)="auth.logout()">{{ 'account.logout' | t }}</button>
+        <button type="button" class="btn ghost block" (click)="auth.logout()">
+          {{ 'account.logout' | t }}
+        </button>
+      } @else if (loadError(); as message) {
+        <app-load-error [message]="message" (retry)="load()" />
+        <button type="button" class="btn ghost block" (click)="auth.logout()">
+          {{ 'account.logout' | t }}
+        </button>
       } @else {
         <div class="center-load"><span class="spinner"></span></div>
       }
     </div>
   `,
   styles: `
-    .intro { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-    .circle { width: 56px; height: 56px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; }
-    .doc { max-height: 46vh; overflow-y: auto; }
-    .accept { margin: 16px 0; }
-    .btn.ghost { margin-top: 8px; }
+    .intro {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+    }
+    .doc {
+      max-height: 46vh;
+      overflow-y: auto;
+    }
+    .accept {
+      margin: 16px 0;
+    }
+    .btn.ghost {
+      margin-top: 8px;
+    }
   `,
 })
 export class AcceptTermsPage {
@@ -67,16 +113,22 @@ export class AcceptTermsPage {
   protected readonly privacy = signal<LegalDocument | null>(null);
   protected readonly tab = signal<'terms' | 'privacy'>('terms');
   protected readonly busy = signal(false);
+  protected readonly loadError = signal<string | null>(null);
   protected accept = false;
 
   constructor() {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loadError.set(null);
     this.legal
       .versions()
       .then(({ terms, privacy }) => {
         this.terms.set(terms);
         this.privacy.set(privacy);
       })
-      .catch((error) => this.toast.error(error));
+      .catch((error) => this.loadError.set(this.toast.messageOf(error)));
   }
 
   protected async submit(): Promise<void> {
@@ -88,7 +140,11 @@ export class AcceptTermsPage {
 
     this.busy.set(true);
     try {
-      const user = await this.api.post<SessionUser>('api/me/terms', { accept: true, termsVersion: terms.version, privacyVersion: privacy.version });
+      const user = await this.api.post<SessionUser>('api/me/terms', {
+        accept: true,
+        termsVersion: terms.version,
+        privacyVersion: privacy.version,
+      });
       this.auth.setUser(user);
       await this.router.navigateByUrl(safeReturnUrl(this.volver()), { replaceUrl: true });
     } catch (error) {

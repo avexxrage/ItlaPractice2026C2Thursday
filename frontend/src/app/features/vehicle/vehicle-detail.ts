@@ -1,11 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
+import { environment } from '../../../environments/environment';
 import { Api, statusOf } from '../../core/api';
 import { FavoritesService } from '../../core/favorites.service';
 import { AgoPipe, DrDatePipe, MoneyPipe, drToUtcIso, drToday } from '../../core/format';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { TranslateService } from '../../core/i18n/translate.service';
 import { BusyRange, PagedResult, QuoteResponse, Review, VehicleDetail } from '../../core/models';
+import { ToastService } from '../../core/toast.service';
 import { FileImage } from '../../shared/file-image';
 import { Icon } from '../../shared/icon';
 import { RangeCalendar } from '../../shared/range-calendar';
@@ -19,13 +32,28 @@ export const TIME_OPTIONS = Array.from({ length: 31 }, (_, i) => {
 @Component({
   selector: 'app-vehicle-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, FileImage, Icon, RangeCalendar, Sheet, EmptyState, PageHead, TranslatePipe, MoneyPipe, DrDatePipe, AgoPipe],
+  imports: [
+    FormsModule,
+    RouterLink,
+    FileImage,
+    Icon,
+    RangeCalendar,
+    Sheet,
+    EmptyState,
+    PageHead,
+    TranslatePipe,
+    MoneyPipe,
+    DrDatePipe,
+    AgoPipe,
+  ],
   templateUrl: './vehicle-detail.html',
   styleUrl: './vehicle-detail.scss',
 })
 export class VehicleDetailPage {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(TranslateService);
   protected readonly favorites = inject(FavoritesService);
   protected readonly times = TIME_OPTIONS;
   protected readonly today = drToday();
@@ -34,6 +62,9 @@ export class VehicleDetailPage {
   /** Fechas que vienen de la búsqueda. */
   readonly desde = input<string | undefined>();
   readonly hasta = input<string | undefined>();
+  /** Horas elegidas antes (al volver desde la reserva con "Cambiar"). */
+  readonly recogida = input<string | undefined>();
+  readonly devolucion = input<string | undefined>();
 
   protected readonly vehicle = signal<VehicleDetail | null>(null);
   protected readonly notFound = signal(false);
@@ -52,6 +83,9 @@ export class VehicleDetailPage {
   protected readonly quote = signal<QuoteResponse | null>(null);
   protected readonly quoteError = signal<string | null>(null);
   protected readonly quoting = signal(false);
+  protected readonly loadingReviews = signal(false);
+  /** Solo cuenta la última cotización pedida (las respuestas pueden llegar en otro orden). */
+  private quoteSeq = 0;
 
   protected readonly saved = computed(() => {
     const v = this.vehicle();
@@ -73,10 +107,26 @@ export class VehicleDetailPage {
       const desde = this.desde();
       const hasta = this.hasta();
       untracked(() => {
-        if (desde && hasta && /^\d{4}-\d{2}-\d{2}$/.test(desde) && /^\d{4}-\d{2}-\d{2}$/.test(hasta) && desde >= this.today && hasta > desde) {
+        if (
+          desde &&
+          hasta &&
+          /^\d{4}-\d{2}-\d{2}$/.test(desde) &&
+          /^\d{4}-\d{2}-\d{2}$/.test(hasta) &&
+          desde >= this.today &&
+          hasta > desde
+        ) {
           this.start.set(desde);
           this.end.set(hasta);
         }
+      });
+    });
+
+    effect(() => {
+      const pickup = this.recogida();
+      const ret = this.devolucion();
+      untracked(() => {
+        if (pickup && TIME_OPTIONS.includes(pickup)) this.pickupTime.set(pickup);
+        if (ret && TIME_OPTIONS.includes(ret)) this.returnTime.set(ret);
       });
     });
 
@@ -109,10 +159,24 @@ export class VehicleDetailPage {
       return;
     }
 
-    const next = this.reviewPage() + 1;
-    const page = await this.api.get<PagedResult<Review>>(`api/vehicles/${v.id}/reviews`, { page: next, pageSize: 5 });
-    this.reviews.set([...this.reviews(), ...page.items]);
-    this.reviewPage.set(next);
+    if (this.loadingReviews()) {
+      return;
+    }
+
+    this.loadingReviews.set(true);
+    try {
+      const next = this.reviewPage() + 1;
+      const page = await this.api.get<PagedResult<Review>>(`api/vehicles/${v.id}/reviews`, {
+        page: next,
+        pageSize: 5,
+      });
+      this.reviews.set([...this.reviews(), ...page.items]);
+      this.reviewPage.set(next);
+    } catch (error) {
+      this.toast.error(error);
+    } finally {
+      this.loadingReviews.set(false);
+    }
   }
 
   protected continue(): void {
@@ -125,16 +189,30 @@ export class VehicleDetailPage {
     }
 
     void this.router.navigate(['/reservar', v.id], {
-      queryParams: { desde: start, hasta: end, recogida: this.pickupTime(), devolucion: this.returnTime() },
+      queryParams: {
+        desde: start,
+        hasta: end,
+        recogida: this.pickupTime(),
+        devolucion: this.returnTime(),
+      },
     });
   }
 
-  protected share(): void {
-    const url = window.location.href;
-    if (navigator.share) {
-      void navigator.share({ title: this.title(), url }).catch(() => undefined);
+  protected async share(): Promise<void> {
+    // En el celular la dirección interna es localhost: se comparte la pública.
+    const url = (environment.publicUrl || window.location.origin) + this.router.url;
+    if (Capacitor.isNativePlatform()) {
+      const { Share } = await import('@capacitor/share');
+      await Share.share({ title: this.title(), url }).catch(() => undefined);
+    } else if (navigator.share) {
+      await navigator.share({ title: this.title(), url }).catch(() => undefined);
     } else {
-      void navigator.clipboard?.writeText(url);
+      try {
+        await navigator.clipboard.writeText(url);
+        this.toast.success(this.i18n.t('vehicle.linkCopied'));
+      } catch {
+        this.toast.info(url);
+      }
     }
   }
 
@@ -150,7 +228,10 @@ export class VehicleDetailPage {
     try {
       const [vehicle, busy, reviews] = await Promise.all([
         this.api.get<VehicleDetail>(`api/vehicles/${id}`),
-        this.api.get<BusyRange[]>(`api/vehicles/${id}/calendar`, { from: new Date().toISOString(), to: new Date(Date.now() + 180 * 86_400_000).toISOString() }),
+        this.api.get<BusyRange[]>(`api/vehicles/${id}/calendar`, {
+          from: new Date().toISOString(),
+          to: new Date(Date.now() + 180 * 86_400_000).toISOString(),
+        }),
         this.api.get<PagedResult<Review>>(`api/vehicles/${id}/reviews`, { page: 1, pageSize: 5 }),
       ]);
       this.vehicle.set(vehicle);
@@ -172,18 +253,40 @@ export class VehicleDetailPage {
   }
 
   private async requestQuote(id: number, start: string, end: string): Promise<void> {
+    const seq = ++this.quoteSeq;
     this.quoting.set(true);
     this.quoteError.set(null);
     try {
-      const quote = await this.api.get<QuoteResponse>(`api/vehicles/${id}/quote`, { start, end, delivery: false });
+      const quote = await this.api.get<QuoteResponse>(`api/vehicles/${id}/quote`, {
+        start,
+        end,
+        delivery: false,
+      });
+      if (seq !== this.quoteSeq) return;
       this.quote.set(quote);
       this.quoteError.set(quote.available ? null : quote.unavailableReason);
     } catch (error) {
+      if (seq !== this.quoteSeq) return;
       this.quote.set(null);
-      const problem = (error as { error?: { detail?: string } })?.error;
-      this.quoteError.set(problem?.detail ?? null);
+      this.quoteError.set(this.toast.messageOf(error));
     } finally {
-      this.quoting.set(false);
+      if (seq === this.quoteSeq) {
+        this.quoting.set(false);
+      }
+    }
+  }
+
+  /** Vuelve a cotizar (por ejemplo, después de un error de conexión). */
+  protected requote(): void {
+    const v = this.vehicle();
+    const start = this.start();
+    const end = this.end();
+    if (v && start && end) {
+      void this.requestQuote(
+        v.id,
+        drToUtcIso(start, this.pickupTime()),
+        drToUtcIso(end, this.returnTime()),
+      );
     }
   }
 }

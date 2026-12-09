@@ -3,10 +3,10 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 
 /** Requiere sesión; si no hay, lleva a "Entrar" y regresa después. */
-export const authGuard: CanActivateFn = (_route, state) => {
+export const authGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (!auth.isLoggedIn()) {
+  if (!(await auth.ensureSession())) {
     return router.createUrlTree(['/entrar'], { queryParams: { volver: state.url } });
   }
 
@@ -23,10 +23,10 @@ export const guestGuard: CanActivateFn = () => {
   return auth.isLoggedIn() ? inject(Router).createUrlTree(['/']) : true;
 };
 
-export const hostGuard: CanActivateFn = (_route, state) => {
+export const hostGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (!auth.isLoggedIn()) {
+  if (!(await auth.ensureSession())) {
     return router.createUrlTree(['/entrar'], { queryParams: { volver: state.url } });
   }
 
@@ -37,10 +37,10 @@ export const hostGuard: CanActivateFn = (_route, state) => {
   return auth.isHost() ? true : router.createUrlTree(['/anfitrion/empezar']);
 };
 
-export const adminGuard: CanActivateFn = (_route, state) => {
+export const adminGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (!auth.isLoggedIn()) {
+  if (!(await auth.ensureSession())) {
     return router.createUrlTree(['/entrar'], { queryParams: { volver: state.url } });
   }
 

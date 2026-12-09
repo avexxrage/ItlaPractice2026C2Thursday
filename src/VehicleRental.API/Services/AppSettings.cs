@@ -5,7 +5,7 @@ public sealed class AppSettings
 {
     public const string SectionName = "App";
 
-    public string Name { get; set; } = "Rueda";
+    public string Name { get; set; } = "CariKeys";
 
     /// <summary>Razón social del operador de la plataforma.</summary>
     public string OperatorName { get; set; } = "[Razón social del operador]";

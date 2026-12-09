@@ -12,6 +12,7 @@ export const ES = {
     admin: 'Administración',
   },
   common: {
+    minChars: 'Mínimo {min} caracteres ({count}/{min}).',
     cancel: 'Cancelar',
     confirm: 'Confirmar',
     back: 'Volver',
@@ -58,12 +59,14 @@ export const ES = {
     range: 'Debe estar entre {min} y {max}.',
   },
   upload: {
+    maxPhotos: 'Puedes subir hasta {max} fotos; las demás no se agregaron.',
     hint: 'Foto o PDF · máx. 8 MB',
     change: 'Cambiar archivo',
     add: 'Agregar',
     tooLarge: 'El archivo es muy pesado (máximo 8 MB).',
   },
   calendar: {
+    partial: 'Ocupado unas horas',
     previous: 'Mes anterior',
     next: 'Mes siguiente',
     busy: 'Ocupado',
@@ -186,6 +189,7 @@ export const ES = {
     hostButton: 'Empezar a ganar',
   },
   vehicle: {
+    linkCopied: 'Enlace copiado',
     perDay: '/ día',
     weekly: 'semanal',
     new: 'Nuevo',
@@ -224,7 +228,8 @@ export const ES = {
     requirements: 'Necesitas 21 años o más, licencia vigente y cuenta verificada.',
     availability: 'Disponibilidad',
     cancellation: 'Política de cancelación',
-    cancellationText: 'Cancelación gratis hasta 24 horas antes de la recogida. Si reservas con menos de 24 horas, tienes 1 hora para cancelar sin costo.',
+    cancellationText:
+      'Cancelación gratis hasta 24 horas antes de la recogida. Si reservas con menos de 24 horas, tienes 1 hora para cancelar sin costo.',
     noReviews: 'Todavía no tiene reseñas.',
     moreReviews: 'Ver más reseñas',
     totalForDays: 'total por {count} día(s)',
@@ -234,7 +239,8 @@ export const ES = {
     whenTitle: 'Fechas y horas',
     pickupTime: 'Hora de recogida',
     returnTime: 'Hora de devolución',
-    timesHint: 'Horas de República Dominicana. Puedes coordinar otro horario con el anfitrión por el chat.',
+    timesHint:
+      'Horas de República Dominicana. Puedes coordinar otro horario con el anfitrión por el chat.',
     notFound: 'Vehículo no disponible',
     notFoundText: 'Puede que el anfitrión lo haya pausado o retirado.',
     backToSearch: 'Volver a buscar',
@@ -260,6 +266,7 @@ export const ES = {
     explore: 'Buscar vehículos',
   },
   checkout: {
+    addressMin: 'Escribe la dirección completa (mínimo 5 caracteres).',
     title: 'Confirmar reserva',
     invalidDates: 'Las fechas no son válidas',
     trip: 'Tu viaje',
@@ -278,15 +285,19 @@ export const ES = {
     total: 'Total',
     includedKm: 'Incluye {km} km. Los kilómetros adicionales se pagan al devolver el vehículo.',
     deposit: 'Depósito de garantía',
-    depositText: 'Se entrega al anfitrión al recoger el vehículo y se devuelve al terminar el viaje sin daños.',
+    depositText:
+      'Se entrega al anfitrión al recoger el vehículo y se devuelve al terminar el viaje sin daños.',
     payment: 'Pago',
-    paymentText: 'Pagas directamente al anfitrión al recoger el vehículo (efectivo o transferencia, como acuerden). La app no te cobra nada por adelantado.',
+    paymentText:
+      'Pagas directamente al anfitrión al recoger el vehículo (efectivo o transferencia, como acuerden). La app no te cobra nada por adelantado.',
     freeCancelUntil: 'Cancelación gratis hasta el {date}.',
     verifyNeeded: 'Verifica tu cuenta para reservar',
-    verifyNeededText: 'Sube la foto de tu cédula o pasaporte y de tu licencia. Solo se hace una vez.',
+    verifyNeededText:
+      'Sube la foto de tu cédula o pasaporte y de tu licencia. Solo se hace una vez.',
     verifyNow: 'Verificar ahora',
     verifyPending: 'Estamos revisando tus documentos',
-    verifyPendingText: 'Te avisaremos en cuanto tu cuenta esté verificada (normalmente en menos de 24 horas).',
+    verifyPendingText:
+      'Te avisaremos en cuanto tu cuenta esté verificada (normalmente en menos de 24 horas).',
     verifyRejected: 'No pudimos verificar tus documentos',
     verifyAgain: 'Enviar de nuevo',
     agree: 'Al reservar aceptas las reglas del vehículo, la política de cancelación y los',
@@ -337,7 +348,8 @@ export const ES = {
       },
     },
     pendingHint: {
-      renter: 'El anfitrión tiene 24 horas para aceptar. Si no responde, la solicitud vence sola y no se te cobra nada.',
+      renter:
+        'El anfitrión tiene 24 horas para aceptar. Si no responde, la solicitud vence sola y no se te cobra nada.',
       host: 'Acéptala o recházala en las próximas 24 horas; si no, vencerá automáticamente.',
       admin: 'La solicitud vence sola a las 24 horas.',
     },
@@ -374,9 +386,11 @@ export const ES = {
     depositRetained: 'Retenido',
     reference: 'Referencia',
     inspections: 'Inspecciones',
-    noInspections: 'Aún no hay inspecciones. El anfitrión registra el estado del vehículo con fotos al entregarlo.',
+    noInspections:
+      'Aún no hay inspecciones. El anfitrión registra el estado del vehículo con fotos al entregarlo.',
     addPhotos: 'Agregar fotos',
-    evidenceHint: 'Agrega fotos de cualquier detalle que quieras dejar registrado (rayones, golpes, combustible…).',
+    evidenceHint:
+      'Agrega fotos de cualquier detalle que quieras dejar registrado (rayones, golpes, combustible…).',
     evidenceDescription: 'Descripción (opcional)',
     evidenceSaved: 'Fotos agregadas',
     claims: 'Reclamaciones',
@@ -411,7 +425,8 @@ export const ES = {
     depositReferencePlaceholder: 'Ej.: efectivo, transferencia #1234',
     depositSaved: 'Depósito registrado',
     inspectionSaved: 'Inspección registrada',
-    claimHint: 'Describe el daño. El equipo revisará las fotos de las inspecciones antes de decidir.',
+    claimHint:
+      'Describe el daño. El equipo revisará las fotos de las inspecciones antes de decidir.',
     claimDescription: 'Qué pasó',
     claimAmount: 'Monto que reclamas (RD$)',
     claimSubmit: 'Enviar reclamación',
@@ -440,13 +455,15 @@ export const ES = {
     submit: 'Publicar reseña',
   },
   chat: {
-    notice: 'Por tu seguridad, coordina todo por este chat y nunca compartas contraseñas ni datos de tarjetas.',
+    notice:
+      'Por tu seguridad, coordina todo por este chat y nunca compartas contraseñas ni datos de tarjetas.',
     empty: 'Escribe el primer mensaje para coordinar el viaje.',
     placeholder: 'Escribe un mensaje',
     send: 'Enviar',
     closed: 'Este chat ya está cerrado.',
   },
   notifications: {
+    unread: 'Sin leer',
     title: 'Avisos',
     markAll: 'Marcar todo como leído',
     empty: 'No tienes avisos',
@@ -535,6 +552,7 @@ export const ES = {
     note: 'Al cambiarla, se cierra la sesión en todos tus otros dispositivos.',
   },
   verification: {
+    bothNeeded: 'Agrega la foto de tu cédula y la de tu licencia para continuar.',
     title: 'Verificación',
     intro: 'Para alquilar necesitamos confirmar tu identidad y tu licencia. Solo se hace una vez.',
     verified: 'Tu cuenta está verificada',
@@ -564,7 +582,8 @@ export const ES = {
     warning: 'Esta acción no se puede deshacer.',
     item1: 'Se borrarán tus datos personales y las fotos de tus documentos.',
     item2: 'No puedes tener reservas pendientes ni viajes en curso.',
-    item3: 'El historial mínimo de reservas se conserva de forma anónima para la otra parte y por obligaciones legales.',
+    item3:
+      'El historial mínimo de reservas se conserva de forma anónima para la otra parte y por obligaciones legales.',
     password: 'Escribe tu contraseña para confirmar',
     confirm: 'Eliminar mi cuenta',
     sureTitle: '¿Eliminar tu cuenta definitivamente?',
@@ -611,8 +630,10 @@ export const ES = {
     },
     dashboard: {
       title: 'Panel de anfitrión',
-      verificationPending: 'Tu cuenta de anfitrión está en revisión. Puedes preparar tus vehículos; podrás publicarlos cuando esté verificada.',
-      verificationRejected: 'No pudimos verificar tu cuenta de anfitrión. Escríbenos para revisarlo.',
+      verificationPending:
+        'Tu cuenta de anfitrión está en revisión. Puedes preparar tus vehículos; podrás publicarlos cuando esté verificada.',
+      verificationRejected:
+        'No pudimos verificar tu cuenta de anfitrión. Escríbenos para revisarlo.',
       pending: 'Solicitudes',
       upcoming: 'Próximas',
       active: 'En curso',
@@ -671,7 +692,8 @@ export const ES = {
       rideshareHint: 'Permite usarlo en plataformas de transporte.',
       smoking: 'Se permite fumar',
       pets: 'Se permiten mascotas',
-      descriptionPlaceholder: 'Cuenta lo mejor de tu vehículo: estado, extras (aire, Bluetooth, cámara), recomendaciones…',
+      descriptionPlaceholder:
+        'Cuenta lo mejor de tu vehículo: estado, extras (aire, Bluetooth, cámara), recomendaciones…',
       photosNext: 'Después de crearlo podrás subir las fotos.',
       create: 'Crear vehículo',
       created: 'Vehículo creado. Ahora agrega las fotos.',
@@ -702,7 +724,8 @@ export const ES = {
       makeCover: 'Usar como portada',
       removePhoto: '¿Quitar esta foto?',
       photoTips: 'Consejo: fotos con buena luz, de frente, de lado, de atrás y del interior.',
-      documentsHint: 'Sube la matrícula, el seguro y el marbete. Solo los ve el equipo de verificación y aumentan la confianza en tu anuncio.',
+      documentsHint:
+        'Sube la matrícula, el seguro y el marbete. Solo los ve el equipo de verificación y aumentan la confianza en tu anuncio.',
       expires: 'Vence el {date}',
       expired: 'Vencido',
       noDocuments: 'Aún no has subido documentos.',
@@ -714,7 +737,8 @@ export const ES = {
       sendDocument: 'Enviar documento',
       documentSent: 'Documento enviado para revisión',
       removeDocument: '¿Eliminar este documento?',
-      blocksHint: 'Bloquea fechas en las que el vehículo no estará disponible (uso personal, mantenimiento o reservas fuera de la app).',
+      blocksHint:
+        'Bloquea fechas en las que el vehículo no estará disponible (uso personal, mantenimiento o reservas fuera de la app).',
       noBlocks: 'No hay fechas bloqueadas.',
       addBlock: 'Bloquear fechas',
       blockNotes: 'Nota (opcional)',
@@ -730,7 +754,8 @@ export const ES = {
       empty: 'Agrega vehículos para ver su calendario.',
     },
     team: {
-      intro: 'Agrega a tus empleados para que manejen la flota y las reservas. Deben tener una cuenta en la app.',
+      intro:
+        'Agrega a tus empleados para que manejen la flota y las reservas. Deben tener una cuenta en la app.',
       emailPlaceholder: 'Correo del empleado',
       add: 'Agregar',
       note: 'Hasta 10 miembros por empresa.',
@@ -741,6 +766,8 @@ export const ES = {
     },
   },
   admin: {
+    rejectCompanyConfirm:
+      '¿Rechazar la empresa {name}? Sus vehículos no se podrán publicar hasta que se verifique.',
     title: 'Administración',
     renterVerifications: 'Verificar clientes',
     hosts: 'Anfitriones',

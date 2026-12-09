@@ -3,7 +3,12 @@
     <div class="gallery-wrap">
       <div class="gallery" (scroll)="onScroll($event)">
         @for (photo of v.photos; track photo.id) {
-          <app-file-image class="slide" [key]="photo.fileReference" [alt]="title()" [lazy]="!$first" />
+          <app-file-image
+            class="slide"
+            [key]="photo.fileReference"
+            [alt]="title()"
+            [lazy]="!$first"
+          />
         } @empty {
           <app-file-image class="slide" [key]="null" />
         }
@@ -11,8 +16,21 @@
       <div class="gallery-top">
         <app-page-head [title]="''" back="/" />
         <div class="row">
-          <button type="button" class="icon-btn raised" (click)="share()" [attr.aria-label]="'common.share' | t"><app-icon name="external" [size]="18" /></button>
-          <button type="button" class="icon-btn raised fav" [class.on]="saved()" (click)="favorites.toggle(v.id)" [attr.aria-label]="(saved() ? 'favorites.remove' : 'favorites.add') | t">
+          <button
+            type="button"
+            class="icon-btn raised"
+            (click)="share()"
+            [attr.aria-label]="'common.share' | t"
+          >
+            <app-icon name="external" [size]="18" />
+          </button>
+          <button
+            type="button"
+            class="icon-btn raised fav"
+            [class.on]="saved()"
+            (click)="favorites.toggle(v.id)"
+            [attr.aria-label]="(saved() ? 'favorites.remove' : 'favorites.add') | t"
+          >
             <app-icon name="heart" [size]="20" [filled]="saved()" />
           </button>
         </div>
@@ -27,52 +45,85 @@
         <h1>{{ title() }}</h1>
         <div class="row wrap meta">
           @if (v.averageRating !== null) {
-            <span class="rating"><app-icon name="star" [size]="16" [filled]="true" />{{ v.averageRating }}</span>
+            <span class="rating"
+              ><app-icon name="star" [size]="16" [filled]="true" />{{ v.averageRating }}</span
+            >
             <span class="muted">· {{ 'vehicle.reviewsN' | t: { count: v.reviewCount } }}</span>
           } @else {
             <span class="badge brand">{{ 'vehicle.new' | t }}</span>
           }
-          <span class="muted">· <app-icon name="pin" [size]="14" /> {{ v.city }}, {{ v.province }}</span>
+          <span class="muted"
+            >· <app-icon name="pin" [size]="14" /> {{ v.city }}, {{ v.province }}</span
+          >
         </div>
         <div class="row wrap badges">
           @if (v.settings.instantBook) {
-            <span class="badge accent"><app-icon name="bolt" [size]="13" />{{ 'vehicle.instant' | t }}</span>
+            <span class="badge accent"
+              ><app-icon name="bolt" [size]="13" />{{ 'vehicle.instant' | t }}</span
+            >
           }
           @if (v.settings.offersDelivery) {
-            <span class="badge info"><app-icon name="truck" [size]="13" />{{ 'vehicle.delivery' | t }}</span>
+            <span class="badge info"
+              ><app-icon name="truck" [size]="13" />{{ 'vehicle.delivery' | t }}</span
+            >
           }
           @if (v.settings.airportDelivery) {
-            <span class="badge info"><app-icon name="plane" [size]="13" />{{ 'vehicle.airport' | t }}</span>
+            <span class="badge info"
+              ><app-icon name="plane" [size]="13" />{{ 'vehicle.airport' | t }}</span
+            >
           }
           @if (v.settings.rideshareAllowed) {
-            <span class="badge success"><app-icon name="route" [size]="13" />{{ 'vehicle.rideshare' | t }}</span>
+            <span class="badge success"
+              ><app-icon name="route" [size]="13" />{{ 'vehicle.rideshare' | t }}</span
+            >
           }
         </div>
       </section>
 
       <section class="host card">
         <div class="avatar" aria-hidden="true">
-          <app-icon [name]="v.providerType === 'RentACarCompany' ? 'building' : 'user'" [size]="22" />
+          <app-icon
+            [name]="v.providerType === 'RentACarCompany' ? 'building' : 'user'"
+            [size]="22"
+          />
         </div>
         <div class="grow">
-          <p class="small muted">{{ (v.providerType === 'RentACarCompany' ? 'vehicle.offeredByCompany' : 'vehicle.offeredBy') | t }}</p>
+          <p class="small muted">
+            {{
+              (v.providerType === 'RentACarCompany'
+                ? 'vehicle.offeredByCompany'
+                : 'vehicle.offeredBy'
+              ) | t
+            }}
+          </p>
           <h3>{{ v.providerDisplayName }}</h3>
           <p class="small muted">
-            {{ 'vehicle.hostSince' | t: { date: (v.providerSince | drDate: 'month') } }} · {{ 'vehicle.tripsN' | t: { count: v.hostCompletedTrips } }}
+            {{ 'vehicle.hostSince' | t: { date: (v.providerSince | drDate: 'month') } }} ·
+            {{ 'vehicle.tripsN' | t: { count: v.hostCompletedTrips } }}
           </p>
         </div>
         @if (v.providerVerified) {
-          <span class="badge success"><app-icon name="shield" [size]="13" />{{ 'vehicle.verified' | t }}</span>
+          <span class="badge success"
+            ><app-icon name="shield" [size]="13" />{{ 'vehicle.verified' | t }}</span
+          >
         }
       </section>
 
       <section class="section">
         <h2>{{ 'vehicle.features' | t }}</h2>
         <div class="specs">
-          <div class="spec"><app-icon name="users" /><span>{{ 'vehicle.seatsN' | t: { count: v.seats } }}</span></div>
-          <div class="spec"><app-icon name="gear" /><span>{{ 'transmission.' + v.transmission | t }}</span></div>
-          <div class="spec"><app-icon name="fuel" /><span>{{ 'fuel.' + v.fuelType | t }}</span></div>
-          <div class="spec"><app-icon name="car" /><span>{{ 'category.' + v.category | t }} · {{ v.color }}</span></div>
+          <div class="spec">
+            <app-icon name="users" /><span>{{ 'vehicle.seatsN' | t: { count: v.seats } }}</span>
+          </div>
+          <div class="spec">
+            <app-icon name="gear" /><span>{{ 'transmission.' + v.transmission | t }}</span>
+          </div>
+          <div class="spec">
+            <app-icon name="fuel" /><span>{{ 'fuel.' + v.fuelType | t }}</span>
+          </div>
+          <div class="spec">
+            <app-icon name="car" /><span>{{ 'category.' + v.category | t }} · {{ v.color }}</span>
+          </div>
           <div class="spec">
             <app-icon name="route" />
             <span>
@@ -83,10 +134,16 @@
               }
             </span>
           </div>
-          <div class="spec"><app-icon name="clock" /><span>{{ 'vehicle.noticeHours' | t: { hours: v.settings.advanceNoticeHours } }}</span></div>
+          <div class="spec">
+            <app-icon name="clock" /><span>{{
+              'vehicle.noticeHours' | t: { hours: v.settings.advanceNoticeHours }
+            }}</span>
+          </div>
         </div>
         @if (v.settings.dailyDistanceLimitKm && v.settings.extraKmPrice) {
-          <p class="muted small extra-km">{{ 'vehicle.extraKm' | t: { price: (v.settings.extraKmPrice | money) } }}</p>
+          <p class="muted small extra-km">
+            {{ 'vehicle.extraKm' | t: { price: (v.settings.extraKmPrice | money) } }}
+          </p>
         }
       </section>
 
@@ -100,14 +157,29 @@
       <section class="section">
         <h2>{{ 'vehicle.pricing' | t }}</h2>
         <div class="card flat">
-          <div class="kv"><span>{{ 'vehicle.dailyRate' | t }}</span><span>{{ v.dailyRate | money }}</span></div>
+          <div class="kv">
+            <span>{{ 'vehicle.dailyRate' | t }}</span
+            ><span>{{ v.dailyRate | money }}</span>
+          </div>
           @if (v.settings.weeklyDiscountPercent > 0) {
-            <div class="kv"><span>{{ 'vehicle.weeklyDiscount' | t }}</span><span class="good">-{{ v.settings.weeklyDiscountPercent }}%</span></div>
+            <div class="kv">
+              <span>{{ 'vehicle.weeklyDiscount' | t }}</span
+              ><span class="good">-{{ v.settings.weeklyDiscountPercent }}%</span>
+            </div>
           }
           @if (v.settings.monthlyDiscountPercent > 0) {
-            <div class="kv"><span>{{ 'vehicle.monthlyDiscount' | t }}</span><span class="good">-{{ v.settings.monthlyDiscountPercent }}%</span></div>
+            <div class="kv">
+              <span>{{ 'vehicle.monthlyDiscount' | t }}</span
+              ><span class="good">-{{ v.settings.monthlyDiscountPercent }}%</span>
+            </div>
           }
-          <div class="kv"><span>{{ 'vehicle.tripLength' | t }}</span><span>{{ 'vehicle.tripLengthValue' | t: { min: v.settings.minTripDays, max: v.settings.maxTripDays } }}</span></div>
+          <div class="kv">
+            <span>{{ 'vehicle.tripLength' | t }}</span
+            ><span>{{
+              'vehicle.tripLengthValue'
+                | t: { min: v.settings.minTripDays, max: v.settings.maxTripDays }
+            }}</span>
+          </div>
         </div>
       </section>
 
@@ -117,7 +189,7 @@
           <div class="notice">
             <app-icon name="truck" />
             <div>
-              <p>{{ 'vehicle.deliveryFee' | t: { fee: (v.settings.deliveryFee ?? 0) | money } }}</p>
+              <p>{{ 'vehicle.deliveryFee' | t: { fee: v.settings.deliveryFee ?? 0 | money } }}</p>
               @if (v.settings.deliveryNotes) {
                 <p class="muted small">{{ v.settings.deliveryNotes }}</p>
               }
@@ -129,9 +201,21 @@
       <section class="section">
         <h2>{{ 'vehicle.rules' | t }}</h2>
         <ul class="rules">
-          <li><app-icon [name]="v.settings.smokingAllowed ? 'check' : 'x'" />{{ (v.settings.smokingAllowed ? 'vehicle.smokingYes' : 'vehicle.smokingNo') | t }}</li>
-          <li><app-icon [name]="v.settings.petsAllowed ? 'check' : 'x'" />{{ (v.settings.petsAllowed ? 'vehicle.petsYes' : 'vehicle.petsNo') | t }}</li>
-          <li><app-icon [name]="v.settings.rideshareAllowed ? 'check' : 'x'" />{{ (v.settings.rideshareAllowed ? 'vehicle.rideshareYes' : 'vehicle.rideshareNo') | t }}</li>
+          <li>
+            <app-icon [name]="v.settings.smokingAllowed ? 'check' : 'x'" />{{
+              (v.settings.smokingAllowed ? 'vehicle.smokingYes' : 'vehicle.smokingNo') | t
+            }}
+          </li>
+          <li>
+            <app-icon [name]="v.settings.petsAllowed ? 'check' : 'x'" />{{
+              (v.settings.petsAllowed ? 'vehicle.petsYes' : 'vehicle.petsNo') | t
+            }}
+          </li>
+          <li>
+            <app-icon [name]="v.settings.rideshareAllowed ? 'check' : 'x'" />{{
+              (v.settings.rideshareAllowed ? 'vehicle.rideshareYes' : 'vehicle.rideshareNo') | t
+            }}
+          </li>
           <li><app-icon name="info" />{{ 'vehicle.requirements' | t }}</li>
         </ul>
       </section>
@@ -151,7 +235,10 @@
       <section class="section">
         <h2>
           @if (v.averageRating !== null) {
-            <span class="rating"><app-icon name="star" [size]="20" [filled]="true" />{{ v.averageRating }}</span> ·
+            <span class="rating"
+              ><app-icon name="star" [size]="20" [filled]="true" />{{ v.averageRating }}</span
+            >
+            ·
           }
           {{ 'vehicle.reviewsN' | t: { count: v.reviewCount } }}
         </h2>
@@ -163,7 +250,12 @@
             </div>
             <div class="stars" [attr.aria-label]="'review.starsN' | t: { count: r.rating }">
               @for (n of [1, 2, 3, 4, 5]; track n) {
-                <app-icon name="star" [size]="14" [filled]="n <= r.rating" [class.off]="n > r.rating" />
+                <app-icon
+                  name="star"
+                  [size]="14"
+                  [filled]="n <= r.rating"
+                  [class.off]="n > r.rating"
+                />
               }
             </div>
             @if (r.comment) {
@@ -174,7 +266,14 @@
           <p class="muted">{{ 'vehicle.noReviews' | t }}</p>
         }
         @if (reviews().length < reviewTotal()) {
-          <button type="button" class="btn secondary small" (click)="moreReviews()">{{ 'vehicle.moreReviews' | t }}</button>
+          <button
+            type="button"
+            class="btn secondary small"
+            [disabled]="loadingReviews()"
+            (click)="moreReviews()"
+          >
+            {{ 'vehicle.moreReviews' | t }}
+          </button>
         }
       </section>
     </div>
@@ -185,24 +284,43 @@
       <div class="grow">
         @if (quote(); as q) {
           @if (q.available) {
-            <p><strong class="total">{{ q.price.total | money }}</strong> <span class="muted small">{{ 'vehicle.totalForDays' | t: { count: q.price.days } }}</span></p>
+            <p>
+              <strong class="total">{{ q.price.total | money }}</strong>
+              <span class="muted small">{{
+                'vehicle.totalForDays' | t: { count: q.price.days }
+              }}</span>
+            </p>
           } @else {
             <p class="unavailable small">{{ quoteError() ?? ('vehicle.unavailable' | t) }}</p>
           }
         } @else if (quoteError()) {
-          <p class="unavailable small">{{ quoteError() }}</p>
+          <p class="unavailable small">
+            {{ quoteError() }}
+            <button type="button" class="link-btn" (click)="requote()">
+              {{ 'common.retry' | t }}
+            </button>
+          </p>
         } @else {
-          <p><strong class="total">{{ v.dailyRate | money }}</strong> <span class="muted small">{{ 'vehicle.perDay' | t }}</span></p>
+          <p>
+            <strong class="total">{{ v.dailyRate | money }}</strong>
+            <span class="muted small">{{ 'vehicle.perDay' | t }}</span>
+          </p>
         }
         <button type="button" class="link-btn small" (click)="datesOpen.set(true)">
           @if (start() && end()) {
-            {{ start()! | drDate: 'short' }} {{ pickupTime() }} – {{ end()! | drDate: 'short' }} {{ returnTime() }}
+            {{ start()! | drDate: 'short' }} {{ pickupTime() }} – {{ end()! | drDate: 'short' }}
+            {{ returnTime() }}
           } @else {
             {{ 'vehicle.chooseDates' | t }}
           }
         </button>
       </div>
-      <button type="button" class="btn accent" (click)="continue()" [disabled]="quoting() || (!!start() && !!end() && !quote()?.available)">
+      <button
+        type="button"
+        class="btn accent"
+        (click)="continue()"
+        [disabled]="quoting() || (!!start() && !!end() && !quote()?.available)"
+      >
         {{ (start() && end() ? 'vehicle.reserve' : 'vehicle.chooseDates') | t }}
       </button>
     </div>
@@ -229,7 +347,14 @@
       </div>
     </div>
     <p class="muted small">{{ 'vehicle.timesHint' | t }}</p>
-    <button type="button" class="btn block done" [disabled]="!start() || !end()" (click)="datesOpen.set(false)">{{ 'common.done' | t }}</button>
+    <button
+      type="button"
+      class="btn block done"
+      [disabled]="!start() || !end()"
+      (click)="datesOpen.set(false)"
+    >
+      {{ 'common.done' | t }}
+    </button>
   </app-sheet>
 } @else if (notFound()) {
   <div class="page">
@@ -242,7 +367,9 @@
   <div class="page">
     <app-page-head [title]="''" back="/" />
     <app-empty icon="alert" [title]="'errors.loadTitle' | t" [text]="'errors.network' | t">
-      <button type="button" class="btn secondary" (click)="retry()">{{ 'common.retry' | t }}</button>
+      <button type="button" class="btn secondary" (click)="retry()">
+        {{ 'common.retry' | t }}
+      </button>
     </app-empty>
   </div>
 } @else {

@@ -18,17 +18,35 @@ import { PageHead } from '../../shared/ui';
     <div class="page narrow">
       <app-page-head [title]="'admin.users' | t" back="/admin" />
       <form class="row search" (ngSubmit)="load(1)">
-        <input class="input grow" name="q" type="search" [(ngModel)]="query" [placeholder]="'admin.searchUsers' | t" />
-        <button type="submit" class="btn" [attr.aria-label]="'common.search' | t"><app-icon name="search" [size]="18" /></button>
+        <input
+          class="input grow"
+          name="q"
+          type="search"
+          [(ngModel)]="query"
+          [placeholder]="'admin.searchUsers' | t"
+          [attr.aria-label]="'admin.searchUsers' | t"
+        />
+        <button type="submit" class="btn" [attr.aria-label]="'common.search' | t">
+          <app-icon name="search" [size]="18" />
+        </button>
       </form>
+      @if (loading()) {
+        <div class="center-load"><span class="spinner"></span></div>
+      }
       <div class="list">
         @for (u of items(); track u.id) {
           <div class="list-item">
             <div class="grow">
-              <p class="bold">{{ u.fullName }} @if (u.role === 'Admin') {<span class="badge info">Admin</span>}</p>
+              <p class="bold">
+                {{ u.fullName }}
+                @if (u.role === 'Admin') {
+                  <span class="badge info">Admin</span>
+                }
+              </p>
               <p class="small muted ellipsis">{{ u.email }} · {{ u.phoneNumber }}</p>
               <p class="tiny faint">
-                {{ 'status.user.' + u.status | t }} · {{ 'admin.registered' | t: { date: (u.registeredAt | drDate: 'short') } }}
+                {{ 'status.user.' + u.status | t }} ·
+                {{ 'admin.registered' | t: { date: (u.registeredAt | drDate: 'short') } }}
                 @if (u.providerId) {
                   · {{ 'admin.isHost' | t }}
                 }
@@ -36,23 +54,40 @@ import { PageHead } from '../../shared/ui';
             </div>
             @if (u.role !== 'Admin') {
               @if (u.status === 'Suspended') {
-                <button type="button" class="btn secondary small" (click)="reactivate(u)">{{ 'admin.reactivate' | t }}</button>
+                <button type="button" class="btn secondary small" (click)="reactivate(u)">
+                  {{ 'admin.reactivate' | t }}
+                </button>
               } @else {
-                <button type="button" class="btn danger-outline small" (click)="suspend(u)">{{ 'admin.suspend' | t }}</button>
+                <button type="button" class="btn danger-outline small" (click)="suspend(u)">
+                  {{ 'admin.suspend' | t }}
+                </button>
               }
             }
           </div>
         }
       </div>
       @if (page() < totalPages()) {
-        <button type="button" class="btn secondary block more" (click)="load(page() + 1)">{{ 'common.loadMore' | t }}</button>
+        <button
+          type="button"
+          class="btn secondary block more"
+          [disabled]="loading()"
+          (click)="load(page() + 1)"
+        >
+          {{ 'common.loadMore' | t }}
+        </button>
       }
     </div>
   `,
   styles: `
-    .search { margin-bottom: 16px; }
-    .badge { margin-left: 6px; }
-    .more { margin-top: 16px; }
+    .search {
+      margin-bottom: 16px;
+    }
+    .badge {
+      margin-left: 6px;
+    }
+    .more {
+      margin-top: 16px;
+    }
   `,
 })
 export class UsersPage {
@@ -64,19 +99,27 @@ export class UsersPage {
   protected readonly page = signal(1);
   protected readonly totalPages = signal(1);
   protected query = '';
+  protected readonly loading = signal(false);
 
   constructor() {
     void this.load(1);
   }
 
   protected async load(page: number): Promise<void> {
+    if (this.loading()) return;
+    this.loading.set(true);
     try {
-      const result = await this.api.get<PagedResult<AdminUser>>('api/admin/users', { search: this.query.trim() || undefined, page });
+      const result = await this.api.get<PagedResult<AdminUser>>('api/admin/users', {
+        search: this.query.trim() || undefined,
+        page,
+      });
       this.items.set(page === 1 ? result.items : [...this.items(), ...result.items]);
       this.page.set(page);
       this.totalPages.set(result.totalPages);
     } catch (error) {
       this.toast.error(error);
+    } finally {
+      this.loading.set(false);
     }
   }
 

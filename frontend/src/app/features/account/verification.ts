@@ -27,7 +27,12 @@ import { PageHead } from '../../shared/ui';
               <app-icon name="shield" />
               <div>
                 <p class="bold">{{ 'verification.verified' | t }}</p>
-                <p class="small">{{ 'verification.licenseUntil' | t: { date: (user.driverLicenseExpiration | drDate) } }}</p>
+                <p class="small">
+                  {{
+                    'verification.licenseUntil'
+                      | t: { date: (user.driverLicenseExpiration | drDate) }
+                  }}
+                </p>
               </div>
             </div>
           }
@@ -60,14 +65,28 @@ import { PageHead } from '../../shared/ui';
           <form class="stack form" (ngSubmit)="submit()">
             <div class="field" [class.invalid]="errors()['driverLicenseNumber']">
               <label for="license">{{ 'verification.licenseNumber' | t }}</label>
-              <input id="license" name="license" maxlength="30" autocomplete="off" [(ngModel)]="licenseNumber" required />
+              <input
+                id="license"
+                name="license"
+                maxlength="30"
+                autocomplete="off"
+                [(ngModel)]="licenseNumber"
+                required
+              />
               @if (errors()['driverLicenseNumber']; as e) {
                 <span class="error">{{ e }}</span>
               }
             </div>
             <div class="field" [class.invalid]="errors()['driverLicenseExpiration']">
               <label for="exp">{{ 'verification.licenseExpiration' | t }}</label>
-              <input id="exp" name="exp" type="date" [min]="today" [(ngModel)]="expiration" required />
+              <input
+                id="exp"
+                name="exp"
+                type="date"
+                [min]="today"
+                [(ngModel)]="expiration"
+                required
+              />
               @if (errors()['driverLicenseExpiration']; as e) {
                 <span class="error">{{ e }}</span>
               }
@@ -86,7 +105,12 @@ import { PageHead } from '../../shared/ui';
                 <span class="error">{{ e }}</span>
               }
             </div>
-            <div class="notice"><app-icon name="lock" /><span class="small">{{ 'verification.privacy' | t }}</span></div>
+            <div class="notice">
+              <app-icon name="lock" /><span class="small">{{ 'verification.privacy' | t }}</span>
+            </div>
+            @if (!identity() || !license()) {
+              <p class="tiny muted center">{{ 'verification.bothNeeded' | t }}</p>
+            }
             <button type="submit" class="btn block" [disabled]="!canSubmit()">
               @if (busy()) {
                 <span class="spinner"></span>
@@ -95,14 +119,20 @@ import { PageHead } from '../../shared/ui';
             </button>
           </form>
         } @else if (state() === 'verified') {
-          <button type="button" class="btn secondary block renew" (click)="renewing.set(true)">{{ 'verification.update' | t }}</button>
+          <button type="button" class="btn secondary block renew" (click)="renewing.set(true)">
+            {{ 'verification.update' | t }}
+          </button>
         }
       }
     </div>
   `,
   styles: `
-    .form { margin-top: 20px; }
-    .renew { margin-top: 20px; }
+    .form {
+      margin-top: 20px;
+    }
+    .renew {
+      margin-top: 20px;
+    }
   `,
 })
 export class VerificationPage {
@@ -130,7 +160,9 @@ export class VerificationPage {
     return user.renterDocumentsSubmitted ? 'pending' : 'none';
   });
 
-  protected readonly canSubmit = computed(() => !this.busy() && !!this.identity() && !!this.license());
+  protected readonly canSubmit = computed(
+    () => !this.busy() && !!this.identity() && !!this.license(),
+  );
 
   constructor() {
     void this.auth.reloadUser().catch(() => undefined);
@@ -139,7 +171,9 @@ export class VerificationPage {
   protected async submit(): Promise<void> {
     if (!this.licenseNumber.trim() || !this.expiration) {
       this.errors.set({
-        ...(this.licenseNumber.trim() ? {} : { driverLicenseNumber: this.i18n.t('validation.required') }),
+        ...(this.licenseNumber.trim()
+          ? {}
+          : { driverLicenseNumber: this.i18n.t('validation.required') }),
         ...(this.expiration ? {} : { driverLicenseExpiration: this.i18n.t('validation.required') }),
       });
       return;

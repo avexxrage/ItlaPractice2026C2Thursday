@@ -1,9 +1,21 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Api } from '../../core/api';
 import { AuthService } from '../../core/auth.service';
-import { DrDatePipe } from '../../core/format';
+import { DrDatePipe, utcToDrParts } from '../../core/format';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { InboxService } from '../../core/inbox.service';
 import { ChatMessage, ReservationView } from '../../core/models';
@@ -52,7 +64,12 @@ const POLL_MS = 8000;
             (keydown.enter)="onEnter($event)"
             [attr.aria-label]="'chat.placeholder' | t"
           ></textarea>
-          <button type="submit" class="icon-btn send" [disabled]="sending() || !text.trim()" [attr.aria-label]="'chat.send' | t">
+          <button
+            type="submit"
+            class="icon-btn send"
+            [disabled]="sending() || !text.trim()"
+            [attr.aria-label]="'chat.send' | t"
+          >
             <app-icon name="send" [size]="20" />
           </button>
         </form>
@@ -62,23 +79,100 @@ const POLL_MS = 8000;
     </div>
   `,
   styles: `
-    .chat { display: flex; flex-direction: column; height: 100dvh; max-width: 720px; margin: 0 auto; }
-    .head { padding: calc(8px + var(--safe-top)) 12px 0; border-bottom: 1px solid var(--border); }
-    .head ::ng-deep h1 { font-size: 1.05rem !important; }
-    .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-    .notice-text { margin-bottom: 8px; }
-    .day { text-align: center; margin: 8px 0; text-transform: capitalize; }
-    .bubble { max-width: 80%; padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: var(--surface-2); align-self: flex-start; display: flex; flex-direction: column; gap: 2px; }
-    .bubble.mine { align-self: flex-end; background: var(--brand); color: var(--on-brand); border-radius: 16px 16px 4px 16px; }
-    .bubble p { white-space: pre-wrap; word-break: break-word; }
-    .time { opacity: .7; align-self: flex-end; }
-    .sender { color: var(--brand); }
-    .empty { margin-top: 32px; }
-    .composer { display: flex; gap: 8px; align-items: flex-end; padding: 10px 12px calc(10px + var(--safe-bottom)); border-top: 1px solid var(--border); background: var(--surface); }
-    textarea { flex: 1; resize: none; min-height: 44px; max-height: 140px; padding: 11px 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface-2); outline: none; }
-    .send { background: var(--brand); color: var(--on-brand); width: 44px; height: 44px; }
-    .send:disabled { opacity: .5; }
-    .closed { padding: 16px; border-top: 1px solid var(--border); }
+    .chat {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .head {
+      padding: calc(8px + var(--safe-top)) 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .head ::ng-deep h1 {
+      font-size: 1.05rem !important;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .notice-text {
+      margin-bottom: 8px;
+    }
+    .day {
+      text-align: center;
+      margin: 8px 0;
+    }
+    .day::first-letter {
+      text-transform: uppercase;
+    }
+    .bubble {
+      max-width: 80%;
+      padding: 8px 12px;
+      border-radius: 16px 16px 16px 4px;
+      background: var(--surface-2);
+      align-self: flex-start;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .bubble.mine {
+      align-self: flex-end;
+      background: var(--brand);
+      color: var(--on-brand);
+      border-radius: 16px 16px 4px 16px;
+    }
+    .bubble p {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .time {
+      opacity: 0.7;
+      align-self: flex-end;
+    }
+    .sender {
+      color: var(--brand);
+    }
+    .empty {
+      margin-top: 32px;
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 140px;
+      padding: 11px 14px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      outline: none;
+    }
+    .send {
+      background: var(--brand);
+      color: var(--on-brand);
+      width: 44px;
+      height: 44px;
+    }
+    .send:disabled {
+      opacity: 0.5;
+    }
+    .closed {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
   `,
 })
 export class ChatPage {
@@ -98,7 +192,9 @@ export class ChatPage {
   private timer: ReturnType<typeof setInterval> | null = null;
 
   protected readonly me = computed(() => this.auth.user()?.id ?? 0);
-  protected readonly canWrite = computed(() => this.reservation()?.availableActions.includes('message') ?? false);
+  protected readonly canWrite = computed(
+    () => this.reservation()?.availableActions.includes('message') ?? false,
+  );
   protected readonly title = computed(() => {
     const r = this.reservation();
     if (!r) return '';
@@ -120,7 +216,11 @@ export class ChatPage {
 
   protected showDay(index: number): boolean {
     const list = this.messages();
-    return index === 0 || list[index].sentAt.slice(0, 10) !== list[index - 1].sentAt.slice(0, 10);
+    // Compara el día en hora de RD (no en UTC), para no repetir la fecha en la noche.
+    return (
+      index === 0 ||
+      utcToDrParts(list[index].sentAt).date !== utcToDrParts(list[index - 1].sentAt).date
+    );
   }
 
   protected onEnter(event: Event): void {
@@ -140,7 +240,9 @@ export class ChatPage {
 
     this.sending.set(true);
     try {
-      const message = await this.api.post<ChatMessage>(`api/reservations/${this.id()}/messages`, { body });
+      const message = await this.api.post<ChatMessage>(`api/reservations/${this.id()}/messages`, {
+        body,
+      });
       this.text = '';
       this.append([message]);
     } catch (error) {
@@ -175,7 +277,9 @@ export class ChatPage {
   private async poll(id: number): Promise<void> {
     const last = this.messages().at(-1)?.id;
     try {
-      const list = await this.api.get<ChatMessage[]>(`api/reservations/${id}/messages`, { after: last });
+      const list = await this.api.get<ChatMessage[]>(`api/reservations/${id}/messages`, {
+        after: last,
+      });
       if (list.length) {
         this.append(list);
         void this.inbox.refresh();

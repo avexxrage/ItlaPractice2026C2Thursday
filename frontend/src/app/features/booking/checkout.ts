@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, fieldErrors } from '../../core/api';
@@ -15,7 +24,17 @@ import { EmptyState, PageHead } from '../../shared/ui';
 @Component({
   selector: 'app-checkout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, FileImage, Icon, PageHead, EmptyState, TranslatePipe, MoneyPipe, DrDatePipe],
+  imports: [
+    FormsModule,
+    RouterLink,
+    FileImage,
+    Icon,
+    PageHead,
+    EmptyState,
+    TranslatePipe,
+    MoneyPipe,
+    DrDatePipe,
+  ],
   template: `
     <div class="page narrow">
       <app-page-head [title]="'checkout.title' | t" [back]="vehicleLink()" />
@@ -30,7 +49,9 @@ import { EmptyState, PageHead } from '../../shared/ui';
           <div class="grow">
             <h3>{{ v.brand }} {{ v.model }} {{ v.year }}</h3>
             <p class="muted small">{{ v.providerDisplayName }}</p>
-            <p class="muted small"><app-icon name="pin" [size]="13" /> {{ v.city }}, {{ v.province }}</p>
+            <p class="muted small">
+              <app-icon name="pin" [size]="13" /> {{ v.city }}, {{ v.province }}
+            </p>
           </div>
         </section>
 
@@ -48,7 +69,17 @@ import { EmptyState, PageHead } from '../../shared/ui';
               <p class="bold">{{ hasta() | drDate: 'day' }}</p>
               <p class="small">{{ devolucion() }}</p>
             </div>
-            <a class="link-btn small change" [routerLink]="vehicleLink()" [queryParams]="{ desde: desde(), hasta: hasta() }">{{ 'common.change' | t }}</a>
+            <a
+              class="link-btn small change"
+              [routerLink]="vehicleLink()"
+              [queryParams]="{
+                desde: desde(),
+                hasta: hasta(),
+                recogida: recogida(),
+                devolucion: devolucion(),
+              }"
+              >{{ 'common.change' | t }}</a
+            >
           </div>
         </section>
 
@@ -57,24 +88,47 @@ import { EmptyState, PageHead } from '../../shared/ui';
             <h2>{{ 'checkout.howToGet' | t }}</h2>
             <div class="options">
               <label class="option" [class.on]="!delivery()">
-                <input type="radio" name="delivery" [checked]="!delivery()" (change)="delivery.set(false)" />
+                <input
+                  type="radio"
+                  name="delivery"
+                  [checked]="!delivery()"
+                  (change)="delivery.set(false)"
+                />
                 <div class="grow">
                   <p class="bold">{{ 'checkout.pickupAtHost' | t }}</p>
                   <p class="muted small">{{ 'checkout.pickupAtHostText' | t }}</p>
                 </div>
               </label>
               <label class="option" [class.on]="delivery()">
-                <input type="radio" name="delivery" [checked]="delivery()" (change)="delivery.set(true)" />
+                <input
+                  type="radio"
+                  name="delivery"
+                  [checked]="delivery()"
+                  (change)="delivery.set(true)"
+                />
                 <div class="grow">
-                  <p class="bold">{{ 'checkout.deliveryTo' | t }} · {{ (v.settings.deliveryFee ?? 0) | money }}</p>
-                  <p class="muted small">{{ v.settings.deliveryNotes ?? ('checkout.deliveryText' | t) }}</p>
+                  <p class="bold">
+                    {{ 'checkout.deliveryTo' | t }} · {{ v.settings.deliveryFee ?? 0 | money }}
+                  </p>
+                  <p class="muted small">
+                    {{ v.settings.deliveryNotes ?? ('checkout.deliveryText' | t) }}
+                  </p>
                 </div>
               </label>
             </div>
             @if (delivery()) {
               <div class="field" [class.invalid]="errors()['deliveryAddress']">
                 <label for="address">{{ 'checkout.address' | t }}</label>
-                <textarea id="address" rows="2" maxlength="250" [ngModel]="address()" (ngModelChange)="address.set($event)" [placeholder]="'checkout.addressPlaceholder' | t"></textarea>
+                <textarea
+                  id="address"
+                  rows="2"
+                  maxlength="250"
+                  aria-describedby="address-hint"
+                  [ngModel]="address()"
+                  (ngModelChange)="address.set($event)"
+                  [placeholder]="'checkout.addressPlaceholder' | t"
+                ></textarea>
+                <span id="address-hint" class="hint">{{ 'checkout.addressMin' | t }}</span>
                 @if (errors()['deliveryAddress']; as e) {
                   <span class="error">{{ e }}</span>
                 }
@@ -87,27 +141,52 @@ import { EmptyState, PageHead } from '../../shared/ui';
           <h2>{{ 'checkout.price' | t }}</h2>
           @if (quote(); as q) {
             <div class="card">
-              <div class="kv"><span>{{ q.price.dailyRate | money }} × {{ 'common.daysN' | t: { count: q.price.days } }}</span><span>{{ q.price.subtotal | money }}</span></div>
+              <div class="kv">
+                <span
+                  >{{ q.price.dailyRate | money }} ×
+                  {{ 'common.daysN' | t: { count: q.price.days } }}</span
+                ><span>{{ q.price.subtotal | money }}</span>
+              </div>
               @if (q.price.discount > 0) {
-                <div class="kv good"><span>{{ 'checkout.discount' | t: { percent: q.price.discountPercent } }}</span><span>-{{ q.price.discount | money }}</span></div>
+                <div class="kv good">
+                  <span>{{ 'checkout.discount' | t: { percent: q.price.discountPercent } }}</span
+                  ><span>-{{ q.price.discount | money }}</span>
+                </div>
               }
               @if (q.price.deliveryFee > 0) {
-                <div class="kv"><span>{{ 'checkout.deliveryFee' | t }}</span><span>{{ q.price.deliveryFee | money }}</span></div>
+                <div class="kv">
+                  <span>{{ 'checkout.deliveryFee' | t }}</span
+                  ><span>{{ q.price.deliveryFee | money }}</span>
+                </div>
               }
-              <div class="kv total"><span>{{ 'checkout.total' | t }}</span><span>{{ q.price.total | money }}</span></div>
+              <div class="kv total">
+                <span>{{ 'checkout.total' | t }}</span
+                ><span>{{ q.price.total | money }}</span>
+              </div>
               @if (q.price.includedKm) {
-                <p class="muted small km">{{ 'checkout.includedKm' | t: { km: q.price.includedKm } }}</p>
+                <p class="muted small km">
+                  {{ 'checkout.includedKm' | t: { km: q.price.includedKm } }}
+                </p>
               }
             </div>
             <div class="card flat deposit">
-              <div class="kv"><span>{{ 'checkout.deposit' | t }}</span><span>{{ q.estimatedDeposit | money }}</span></div>
+              <div class="kv">
+                <span>{{ 'checkout.deposit' | t }}</span
+                ><span>{{ q.estimatedDeposit | money }}</span>
+              </div>
               <p class="muted small">{{ 'checkout.depositText' | t }}</p>
             </div>
             @if (!q.available) {
-              <div class="notice danger"><app-icon name="alert" /><span>{{ q.unavailableReason ?? ('vehicle.unavailable' | t) }}</span></div>
+              <div class="notice danger">
+                <app-icon name="alert" /><span>{{
+                  q.unavailableReason ?? ('vehicle.unavailable' | t)
+                }}</span>
+              </div>
             }
           } @else if (quoteError()) {
-            <div class="notice danger"><app-icon name="alert" /><span>{{ quoteError() }}</span></div>
+            <div class="notice danger">
+              <app-icon name="alert" /><span>{{ quoteError() }}</span>
+            </div>
           } @else {
             <div class="skeleton" style="height: 140px"></div>
           }
@@ -115,13 +194,20 @@ import { EmptyState, PageHead } from '../../shared/ui';
 
         <section class="section">
           <h2>{{ 'checkout.payment' | t }}</h2>
-          <div class="notice"><app-icon name="money" /><span>{{ 'checkout.paymentText' | t }}</span></div>
+          <div class="notice">
+            <app-icon name="money" /><span>{{ 'checkout.paymentText' | t }}</span>
+          </div>
         </section>
 
         @if (quote(); as q) {
           <section class="section">
             <h2>{{ 'vehicle.cancellation' | t }}</h2>
-            <p class="muted">{{ 'checkout.freeCancelUntil' | t: { date: (q.freeCancellationUntil | drDate: 'datetime') } }}</p>
+            <p class="muted">
+              {{
+                'checkout.freeCancelUntil'
+                  | t: { date: (q.freeCancellationUntil | drDate: 'datetime') }
+              }}
+            </p>
           </section>
         }
 
@@ -139,12 +225,22 @@ import { EmptyState, PageHead } from '../../shared/ui';
                     @case ('rejected') {
                       <p class="bold">{{ 'checkout.verifyRejected' | t }}</p>
                       <p class="small">{{ user.renterVerificationNotes }}</p>
-                      <a class="btn small" routerLink="/cuenta/verificacion" [queryParams]="{ volver: currentUrl() }">{{ 'checkout.verifyAgain' | t }}</a>
+                      <a
+                        class="btn small"
+                        routerLink="/cuenta/verificacion"
+                        [queryParams]="{ volver: currentUrl() }"
+                        >{{ 'checkout.verifyAgain' | t }}</a
+                      >
                     }
                     @default {
                       <p class="bold">{{ 'checkout.verifyNeeded' | t }}</p>
                       <p class="small">{{ 'checkout.verifyNeededText' | t }}</p>
-                      <a class="btn small" routerLink="/cuenta/verificacion" [queryParams]="{ volver: currentUrl() }">{{ 'checkout.verifyNow' | t }}</a>
+                      <a
+                        class="btn small"
+                        routerLink="/cuenta/verificacion"
+                        [queryParams]="{ volver: currentUrl() }"
+                        >{{ 'checkout.verifyNow' | t }}</a
+                      >
                     }
                   }
                 </div>
@@ -170,7 +266,9 @@ import { EmptyState, PageHead } from '../../shared/ui';
           <div class="grow">
             @if (quote(); as q) {
               <p class="bold">{{ q.price.total | money }}</p>
-              <p class="muted small">{{ (q.instantBook ? 'checkout.instantNote' : 'checkout.requestNote') | t }}</p>
+              <p class="muted small">
+                {{ (q.instantBook ? 'checkout.instantNote' : 'checkout.requestNote') | t }}
+              </p>
             }
           </div>
           <button type="button" class="btn accent" [disabled]="!canSubmit()" (click)="submit()">
@@ -184,22 +282,77 @@ import { EmptyState, PageHead } from '../../shared/ui';
     }
   `,
   styles: `
-    .summary { display: flex; gap: 12px; align-items: center; }
-    .thumb { width: 96px; height: 72px; border-radius: var(--radius); flex-shrink: 0; }
-    .trip { display: flex; align-items: center; gap: 12px; position: relative; }
-    .trip > div { flex: 1; }
-    .change { position: absolute; top: 12px; right: 14px; }
-    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
-    .option { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
-    .option.on { border-color: var(--brand); background: var(--brand-soft); }
-    .option input { accent-color: var(--brand); width: 20px; height: 20px; margin: 2px 0 0; }
-    .good { color: var(--success); }
-    .km { margin-top: 8px; }
-    .deposit { margin-top: 12px; }
-    .deposit p { margin-top: 4px; }
-    .notice { margin-top: 12px; }
-    .agree { margin-top: 24px; }
-    .page { padding-bottom: 140px; }
+    .summary {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .thumb {
+      width: 96px;
+      height: 72px;
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .trip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+    .trip > div {
+      flex: 1;
+    }
+    .change {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .option {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .option.on {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+    .option input {
+      accent-color: var(--brand);
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+    }
+    .good {
+      color: var(--success);
+    }
+    .km {
+      margin-top: 8px;
+    }
+    .deposit {
+      margin-top: 12px;
+    }
+    .deposit p {
+      margin-top: 4px;
+    }
+    .notice {
+      margin-top: 12px;
+    }
+    .agree {
+      margin-top: 24px;
+    }
+    .page {
+      padding-bottom: 140px;
+    }
   `,
 })
 export class CheckoutPage {
@@ -219,6 +372,8 @@ export class CheckoutPage {
   protected readonly loadError = signal(false);
   protected readonly quote = signal<QuoteResponse | null>(null);
   protected readonly quoteError = signal<string | null>(null);
+  protected readonly quoting = signal(false);
+  private quoteSeq = 0;
   protected readonly delivery = signal(false);
   protected readonly address = signal('');
   protected readonly submitting = signal(false);
@@ -230,8 +385,14 @@ export class CheckoutPage {
   protected readonly invalidDates = computed(() => {
     const date = /^\d{4}-\d{2}-\d{2}$/;
     const time = /^\d{2}:\d{2}$/;
-    return !date.test(this.desde() ?? '') || !date.test(this.hasta() ?? '') || !time.test(this.recogida() ?? '') || !time.test(this.devolucion() ?? '')
-      || this.desde() < drToday() || this.hasta() <= this.desde();
+    return (
+      !date.test(this.desde() ?? '') ||
+      !date.test(this.hasta() ?? '') ||
+      !time.test(this.recogida() ?? '') ||
+      !time.test(this.devolucion() ?? '') ||
+      this.desde() < drToday() ||
+      this.hasta() <= this.desde()
+    );
   });
 
   protected readonly verificationState = computed(() => {
@@ -244,11 +405,18 @@ export class CheckoutPage {
       return 'rejected';
     }
 
-    return user.renterDocumentsSubmitted && user.renterVerificationStatus === 'Pending' ? 'pending' : 'none';
+    return user.renterDocumentsSubmitted && user.renterVerificationStatus === 'Pending'
+      ? 'pending'
+      : 'none';
   });
 
-  protected readonly canSubmit = computed(() =>
-    !this.submitting() && !!this.quote()?.available && !!this.auth.user()?.canRent && (!this.delivery() || this.address().trim().length >= 5),
+  protected readonly canSubmit = computed(
+    () =>
+      !this.submitting() &&
+      !this.quoting() &&
+      !!this.quote()?.available &&
+      !!this.auth.user()?.canRent &&
+      (!this.delivery() || this.address().trim().length >= 5),
   );
 
   private readonly startIso = computed(() => drToUtcIso(this.desde(), this.recogida()));
@@ -297,7 +465,9 @@ export class CheckoutPage {
         delivery: this.delivery(),
         deliveryAddress: this.delivery() ? this.address().trim() : null,
       });
-      this.toast.success(this.i18n.t(reservation.status === 'Confirmed' ? 'checkout.booked' : 'checkout.requested'));
+      this.toast.success(
+        this.i18n.t(reservation.status === 'Confirmed' ? 'checkout.booked' : 'checkout.requested'),
+      );
       await this.router.navigate(['/viajes', reservation.id], { replaceUrl: true });
     } catch (error) {
       this.errors.set(fieldErrors(error));
@@ -308,13 +478,29 @@ export class CheckoutPage {
     }
   }
 
-  private async requestQuote(id: number, start: string, end: string, delivery: boolean): Promise<void> {
+  private async requestQuote(
+    id: number,
+    start: string,
+    end: string,
+    delivery: boolean,
+  ): Promise<void> {
+    // Solo cuenta la última cotización: al cambiar la entrega, la anterior se descarta.
+    const seq = ++this.quoteSeq;
+    this.quoting.set(true);
     this.quoteError.set(null);
     try {
-      this.quote.set(await this.api.get<QuoteResponse>(`api/vehicles/${id}/quote`, { start, end, delivery }));
+      const quote = await this.api.get<QuoteResponse>(`api/vehicles/${id}/quote`, {
+        start,
+        end,
+        delivery,
+      });
+      if (seq === this.quoteSeq) this.quote.set(quote);
     } catch (error) {
+      if (seq !== this.quoteSeq) return;
       this.quote.set(null);
       this.quoteError.set(this.toast.messageOf(error));
+    } finally {
+      if (seq === this.quoteSeq) this.quoting.set(false);
     }
   }
 }

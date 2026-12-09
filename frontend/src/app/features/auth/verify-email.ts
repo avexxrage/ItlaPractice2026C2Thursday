@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { Api } from '../../core/api';
 import { AuthService } from '../../core/auth.service';
 import { safeReturnUrl } from '../../core/guards';
@@ -48,7 +55,12 @@ import { PageHead } from '../../shared/ui';
             }
             {{ 'verify.confirm' | t }}
           </button>
-          <button type="button" class="btn ghost block" [disabled]="cooldown() > 0 || resending()" (click)="resend()">
+          <button
+            type="button"
+            class="btn ghost block"
+            [disabled]="cooldown() > 0 || resending()"
+            (click)="resend()"
+          >
             @if (cooldown() > 0) {
               {{ 'verify.resendIn' | t: { seconds: cooldown() } }}
             } @else {
@@ -56,7 +68,9 @@ import { PageHead } from '../../shared/ui';
             }
           </button>
           <p class="muted small center">{{ 'verify.spam' | t }}</p>
-          <button type="button" class="link-btn small center" (click)="auth.logout()">{{ 'verify.otherAccount' | t }}</button>
+          <button type="button" class="link-btn small center" (click)="auth.logout()">
+            {{ 'verify.otherAccount' | t }}
+          </button>
         </form>
       } @else {
         <div class="intro">
@@ -68,10 +82,30 @@ import { PageHead } from '../../shared/ui';
     </div>
   `,
   styles: `
-    .intro { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
-    .circle { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; }
-    .code { font-size: 1.6rem !important; letter-spacing: .5em; text-align: center; font-weight: 700; }
-    .center { align-self: center; }
+    .intro {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+    }
+    .code {
+      font-size: 1.6rem !important;
+      letter-spacing: 0.5em;
+      text-align: center;
+      font-weight: 700;
+    }
+    .center {
+      align-self: center;
+    }
   `,
 })
 export class VerifyEmailPage {
@@ -96,8 +130,11 @@ export class VerifyEmailPage {
       void this.router.navigateByUrl(safeReturnUrl(this.volver()), { replaceUrl: true });
     }
 
-    // El código se envió al registrarse: se espera un minuto antes de pedir otro.
-    this.startCooldown(60);
+    // Recién registrado, el código acaba de enviarse: se espera un minuto antes de pedir otro.
+    // Si vuelve más tarde, puede pedir uno nuevo de inmediato (el anterior pudo vencer).
+    if (inject(ActivatedRoute).snapshot.queryParamMap.has('enviado')) {
+      this.startCooldown(60);
+    }
   }
 
   protected async confirm(): Promise<void> {
@@ -108,7 +145,9 @@ export class VerifyEmailPage {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const user = await this.api.post<SessionUser>('api/auth/confirm-email', { code: this.code() });
+      const user = await this.api.post<SessionUser>('api/auth/confirm-email', {
+        code: this.code(),
+      });
       this.auth.setUser(user);
       this.toast.success(this.i18n.t('verify.done'));
       await this.router.navigateByUrl(safeReturnUrl(this.volver()), { replaceUrl: true });

@@ -1,7 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NavigationStart, Router } from '@angular/router';
+import { filter } from 'rxjs';
+import { BackService } from '../core/back.service';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
 import { DialogService } from './dialog.service';
+import { trapTab } from './ui';
 
 @Component({
   selector: 'app-dialog-host',
@@ -10,7 +23,16 @@ import { DialogService } from './dialog.service';
   template: `
     @if (dialog(); as d) {
       <div class="backdrop" (click)="cancel()" role="presentation">
-        <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="d.title" (click)="$event.stopPropagation()">
+        <div
+          #panel
+          class="sheet"
+          role="dialog"
+          aria-modal="true"
+          tabindex="-1"
+          [attr.aria-label]="d.title"
+          (click)="$event.stopPropagation()"
+          (keydown)="keepFocus($event, panel)"
+        >
           <div class="sheet-grip"></div>
           <h2>{{ d.title }}</h2>
           @if (d.message) {
@@ -20,15 +42,34 @@ import { DialogService } from './dialog.service';
             <div class="field">
               <label for="dialog-input">{{ input.label }}</label>
               @if (input.multiline) {
-                <textarea id="dialog-input" [(ngModel)]="text" [placeholder]="input.placeholder ?? ''" maxlength="500"></textarea>
+                <textarea
+                  id="dialog-input"
+                  [(ngModel)]="text"
+                  [placeholder]="input.placeholder ?? ''"
+                  maxlength="500"
+                ></textarea>
               } @else {
-                <input id="dialog-input" [type]="input.type ?? 'text'" [(ngModel)]="text" [placeholder]="input.placeholder ?? ''" (keyup.enter)="accept()" />
+                <input
+                  id="dialog-input"
+                  [type]="input.type ?? 'text'"
+                  [(ngModel)]="text"
+                  [placeholder]="input.placeholder ?? ''"
+                  (keyup.enter)="accept()"
+                />
               }
             </div>
           }
           <div class="buttons">
-            <button type="button" class="btn secondary" (click)="cancel()">{{ d.cancelText ?? ('common.cancel' | t) }}</button>
-            <button type="button" class="btn" [class.danger]="d.danger" [disabled]="!canAccept()" (click)="accept()">
+            <button type="button" class="btn secondary" (click)="cancel()">
+              {{ d.cancelText ?? ('common.cancel' | t) }}
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [class.danger]="d.danger"
+              [disabled]="!canAccept()"
+              (click)="accept()"
+            >
               {{ d.confirmText ?? ('common.confirm' | t) }}
             </button>
           </div>
@@ -37,10 +78,22 @@ import { DialogService } from './dialog.service';
     }
   `,
   styles: `
-    h2 { margin-bottom: 8px; }
-    .message { margin-bottom: 16px; white-space: pre-line; }
-    .field { margin: 12px 0 4px; }
-    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    h2 {
+      margin-bottom: 8px;
+    }
+    .message {
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+    .field {
+      margin: 12px 0 4px;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
   `,
 })
 export class DialogHost {
@@ -52,12 +105,40 @@ export class DialogHost {
     return !input || this.text().trim().length >= (input.minLength ?? 1);
   });
 
+  private readonly backs = inject(BackService);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+
   constructor() {
-    effect(() => {
-      if (this.dialog()) {
-        this.text.set('');
+    effect((onCleanup) => {
+      if (!this.dialog()) {
+        return;
       }
+
+      this.text.set('');
+      const previous = document.activeElement as HTMLElement | null;
+      const remove = this.backs.push(() => this.cancel(), true);
+      setTimeout(() => {
+        const panel = this.panel()?.nativeElement;
+        (panel?.querySelector<HTMLElement>('#dialog-input') ?? panel)?.focus();
+      });
+      onCleanup(() => {
+        remove();
+        previous?.focus?.();
+      });
     });
+
+    // Una pregunta no debe quedar abierta (ni confirmarse) en otra pantalla.
+    inject(Router)
+      .events.pipe(filter((event) => event instanceof NavigationStart))
+      .subscribe(() => {
+        if (this.dialog()) {
+          this.dialogs.close(null);
+        }
+      });
+  }
+
+  protected keepFocus(event: KeyboardEvent, panel: HTMLElement): void {
+    trapTab(event, panel);
   }
 
   protected cancel(): void {

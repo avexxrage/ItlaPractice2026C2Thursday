@@ -4,9 +4,15 @@ import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
+import { BackService } from './back.service';
 
 /** Ajustes propios del celular (barra de estado, pantalla de inicio y botón Atrás de Android). */
-export async function setupNative(router: Router, location: Location): Promise<void> {
+export async function setupNative(
+  router: Router,
+  location: Location,
+  backs: BackService,
+  onResume: () => void,
+): Promise<void> {
   if (!Capacitor.isNativePlatform()) {
     return;
   }
@@ -22,13 +28,24 @@ export async function setupNative(router: Router, location: Location): Promise<v
   }
 
   await App.addListener('backButton', ({ canGoBack }) => {
+    // Primero cierra la hoja o el diálogo abierto, o vuelve al paso anterior.
+    if (backs.handle()) {
+      return;
+    }
+
     const atRoot = router.url === '/' || router.url.startsWith('/?');
-    if (canGoBack && !atRoot) {
+    if (atRoot) {
+      void App.exitApp();
+    } else if (canGoBack) {
       location.back();
     } else {
-      void App.exitApp();
+      // Abierta desde un enlace: Atrás lleva al inicio en vez de cerrar la app.
+      void router.navigateByUrl('/');
     }
   });
+
+  // Al volver a la app: recupera la sesión si abrió sin conexión y actualiza los avisos.
+  await App.addListener('resume', () => onResume());
 
   // Enlaces que abren la app (por ejemplo, desde un correo).
   await App.addListener('appUrlOpen', ({ url }) => {

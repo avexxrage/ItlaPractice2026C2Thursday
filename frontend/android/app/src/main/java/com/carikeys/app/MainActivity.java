@@ -1,4 +1,4 @@
-package com.rueda.alquiler;
+package com.carikeys.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

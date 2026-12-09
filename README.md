@@ -1,4 +1,4 @@
-# Rueda: alquiler de vehículos entre personas y rent-a-cars (República Dominicana)
+# CariKeys: alquiler de vehículos entre personas y rent-a-cars (República Dominicana)
 
 Plataforma tipo Airbnb para alquilar carros en RD. Conecta a **anfitriones** (personas o empresas
 rent-a-car) con **clientes** (dominicanos, turistas y diáspora, choferes de Uber/InDrive).
@@ -6,8 +6,22 @@ rent-a-car) con **clientes** (dominicanos, turistas y diáspora, choferes de Ube
 - **API:** .NET 11 + ASP.NET Core, Entity Framework Core 11 con SQLite, xUnit.
 - **App:** Angular 22 + Capacitor 9 (Android) en español e inglés, modo claro y oscuro.
 
-> "Rueda" es un nombre provisional. Para cambiarlo: `App:Name` en `appsettings.json`,
-> `appName` en `frontend/src/environments/*.ts`, `capacitor.config.ts` e `index.html`.
+## Marca
+
+- **Nombre:** CariKeys (Caribe + llaves). Antes de publicar, registra la marca en ONAPI (clases 9,
+  39 y 42) y compra los dominios (`carikeys.com`, `carikeys.do`). Las direcciones
+  `api.carikeys.com` y `soporte@carikeys.com` del código asumen ese dominio.
+- **Logo:** una llave con el sol del Caribe en el aro. Está en `frontend/src/app/shared/brand.ts`
+  (logo dentro de la app) y en `frontend/public/favicon.svg`.
+- **Letra del nombre:** Bricolage Grotesque ExtraBold (licencia libre SIL OFL), incluida en la
+  app, sin depender de internet. En el nombre, el punto de la "i" es el mismo sol del logo.
+- **Colores:** verde `#0b7a5e`, coral `#ff6a3d` (sol y detalles) y coral oscuro `#cc4519` para
+  botones con texto blanco.
+- **Imágenes para Google Play:** `frontend/resources/` (ícono 1024, pantalla de inicio y
+  `feature-graphic.png` de 1024×500). El ícono de 512 está en `frontend/public/icon-512.png`.
+- Si cambias el nombre: `App:Name` en `appsettings.json`, `appName` en
+  `frontend/src/environments/*.ts`, `capacitor.config.ts`, `index.html`,
+  `public/manifest.webmanifest` y `android/app/src/main/res/values/strings.xml`.
 
 ## Qué hace
 
@@ -144,7 +158,8 @@ de entorno; no se ponen en el código:
 
 ## Generar la app para Google Play
 
-1. En `frontend/src/environments/environment.mobile.ts` pon la dirección HTTPS del API (`apiUrl`).
+1. En `frontend/src/environments/environment.mobile.ts` pon la dirección HTTPS del API (`apiUrl`)
+   y la de la app web (`publicUrl`, se usa al compartir un vehículo).
 2. Compila y copia la app al proyecto Android:
    ```
    cd frontend
@@ -157,13 +172,13 @@ de entorno; no se ponen en el código:
 5. En Android Studio: **Build > Generate Signed App Bundle** (`.aab`). Súbelo a Google Play Console.
 6. Para cada versión nueva, sube `versionCode` y `versionName` en `android/app/build.gradle`.
 
-El identificador de la app es `com.rueda.alquiler`. No se puede cambiar después de publicar.
+El identificador de la app es `com.carikeys.app`. No se puede cambiar después de publicar.
 
 ### Lista para Google Play Console
 
 - [ ] Cuenta de desarrollador y verificación de identidad.
 - [ ] Ficha: nombre, descripción corta y larga, ícono 512×512 (`frontend/public/icon-512.png`),
-      gráfico destacado 1024×500 y capturas de pantalla.
+      gráfico destacado 1024×500 (`frontend/resources/feature-graphic.png`) y capturas de pantalla.
 - [ ] **Política de privacidad**: URL pública, por ejemplo `https://TU-DOMINIO/legal/privacidad`.
 - [ ] **Eliminación de cuenta**: dentro de la app en Perfil → Eliminar mi cuenta. Play también pide
       una URL web; puede ser la misma app web en `/cuenta/eliminar`.

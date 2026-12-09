@@ -16,6 +16,7 @@ export const EN: Shape<typeof ES> = {
     admin: 'Admin',
   },
   common: {
+    minChars: 'At least {min} characters ({count}/{min}).',
     cancel: 'Cancel',
     confirm: 'Confirm',
     back: 'Back',
@@ -62,12 +63,14 @@ export const EN: Shape<typeof ES> = {
     range: 'Must be between {min} and {max}.',
   },
   upload: {
+    maxPhotos: 'You can upload up to {max} photos; the rest were not added.',
     hint: 'Photo or PDF · max 8 MB',
     change: 'Change file',
     add: 'Add',
     tooLarge: 'The file is too large (max 8 MB).',
   },
   calendar: {
+    partial: 'Booked for a few hours',
     previous: 'Previous month',
     next: 'Next month',
     busy: 'Booked',
@@ -190,6 +193,7 @@ export const EN: Shape<typeof ES> = {
     hostButton: 'Start earning',
   },
   vehicle: {
+    linkCopied: 'Link copied',
     perDay: '/ day',
     weekly: 'weekly',
     new: 'New',
@@ -228,7 +232,8 @@ export const EN: Shape<typeof ES> = {
     requirements: 'You need to be 21+, have a valid license and a verified account.',
     availability: 'Availability',
     cancellation: 'Cancellation policy',
-    cancellationText: 'Free cancellation up to 24 hours before pickup. If you book less than 24 hours ahead, you have 1 hour to cancel for free.',
+    cancellationText:
+      'Free cancellation up to 24 hours before pickup. If you book less than 24 hours ahead, you have 1 hour to cancel for free.',
     noReviews: 'No reviews yet.',
     moreReviews: 'Show more reviews',
     totalForDays: 'total for {count} day(s)',
@@ -264,6 +269,7 @@ export const EN: Shape<typeof ES> = {
     explore: 'Find vehicles',
   },
   checkout: {
+    addressMin: 'Enter the full address (at least 5 characters).',
     title: 'Confirm booking',
     invalidDates: 'The dates are not valid',
     trip: 'Your trip',
@@ -284,13 +290,16 @@ export const EN: Shape<typeof ES> = {
     deposit: 'Security deposit',
     depositText: 'Paid to the host at pickup and returned when the trip ends without damage.',
     payment: 'Payment',
-    paymentText: "You pay the host directly at pickup (cash or bank transfer, as you agree). The app doesn't charge you anything in advance.",
+    paymentText:
+      "You pay the host directly at pickup (cash or bank transfer, as you agree). The app doesn't charge you anything in advance.",
     freeCancelUntil: 'Free cancellation until {date}.',
     verifyNeeded: 'Verify your account to book',
-    verifyNeededText: "Upload a photo of your ID or passport and your driver's license. You only do this once.",
+    verifyNeededText:
+      "Upload a photo of your ID or passport and your driver's license. You only do this once.",
     verifyNow: 'Verify now',
     verifyPending: "We're reviewing your documents",
-    verifyPendingText: "We'll let you know as soon as your account is verified (usually within 24 hours).",
+    verifyPendingText:
+      "We'll let you know as soon as your account is verified (usually within 24 hours).",
     verifyRejected: "We couldn't verify your documents",
     verifyAgain: 'Send again',
     agree: 'By booking you accept the vehicle rules, the cancellation policy and the',
@@ -341,7 +350,8 @@ export const EN: Shape<typeof ES> = {
       },
     },
     pendingHint: {
-      renter: "The host has 24 hours to accept. If they don't respond, the request expires and you aren't charged.",
+      renter:
+        "The host has 24 hours to accept. If they don't respond, the request expires and you aren't charged.",
       host: 'Accept or decline within 24 hours; otherwise it expires automatically.',
       admin: 'The request expires after 24 hours.',
     },
@@ -378,7 +388,8 @@ export const EN: Shape<typeof ES> = {
     depositRetained: 'Retained',
     reference: 'Reference',
     inspections: 'Inspections',
-    noInspections: "No inspections yet. The host records the vehicle's condition with photos at handover.",
+    noInspections:
+      "No inspections yet. The host records the vehicle's condition with photos at handover.",
     addPhotos: 'Add photos',
     evidenceHint: 'Add photos of any detail you want on record (scratches, dents, fuel…).',
     evidenceDescription: 'Description (optional)',
@@ -444,13 +455,15 @@ export const EN: Shape<typeof ES> = {
     submit: 'Post review',
   },
   chat: {
-    notice: 'For your safety, arrange everything in this chat and never share passwords or card details.',
+    notice:
+      'For your safety, arrange everything in this chat and never share passwords or card details.',
     empty: 'Write the first message to arrange the trip.',
     placeholder: 'Write a message',
     send: 'Send',
     closed: 'This chat is closed.',
   },
   notifications: {
+    unread: 'Unread',
     title: 'Alerts',
     markAll: 'Mark all as read',
     empty: 'No alerts',
@@ -539,6 +552,7 @@ export const EN: Shape<typeof ES> = {
     note: 'Changing it logs you out on all your other devices.',
   },
   verification: {
+    bothNeeded: 'Add a photo of your ID and of your driver’s license to continue.',
     title: 'Verification',
     intro: "To rent we need to confirm your identity and driver's license. You only do this once.",
     verified: 'Your account is verified',
@@ -568,7 +582,8 @@ export const EN: Shape<typeof ES> = {
     warning: "This can't be undone.",
     item1: 'Your personal data and document photos will be deleted.',
     item2: "You can't have pending bookings or trips in progress.",
-    item3: 'A minimal booking history is kept anonymously for the other party and for legal reasons.',
+    item3:
+      'A minimal booking history is kept anonymously for the other party and for legal reasons.',
     password: 'Enter your password to confirm',
     confirm: 'Delete my account',
     sureTitle: 'Permanently delete your account?',
@@ -615,7 +630,8 @@ export const EN: Shape<typeof ES> = {
     },
     dashboard: {
       title: 'Host dashboard',
-      verificationPending: 'Your host account is under review. You can prepare your vehicles and publish them once it is verified.',
+      verificationPending:
+        'Your host account is under review. You can prepare your vehicles and publish them once it is verified.',
       verificationRejected: "We couldn't verify your host account. Contact us to review it.",
       pending: 'Requests',
       upcoming: 'Upcoming',
@@ -675,7 +691,8 @@ export const EN: Shape<typeof ES> = {
       rideshareHint: 'Allow use on ride-hailing apps.',
       smoking: 'Smoking allowed',
       pets: 'Pets allowed',
-      descriptionPlaceholder: 'Tell guests the best of your vehicle: condition, extras (A/C, Bluetooth, camera), tips…',
+      descriptionPlaceholder:
+        'Tell guests the best of your vehicle: condition, extras (A/C, Bluetooth, camera), tips…',
       photosNext: "After creating it you'll be able to upload photos.",
       create: 'Create vehicle',
       created: 'Vehicle created. Now add the photos.',
@@ -699,14 +716,16 @@ export const EN: Shape<typeof ES> = {
       details: 'Details',
       delete: 'Delete vehicle',
       deleteTitle: 'Delete this vehicle?',
-      deleteText: "Its photos and documents will be deleted. If it has bookings, it can't be deleted.",
+      deleteText:
+        "Its photos and documents will be deleted. If it has bookings, it can't be deleted.",
       deleted: 'Vehicle deleted',
       photosHint: 'Up to {max} photos. The first one is the cover.',
       cover: 'Cover',
       makeCover: 'Use as cover',
       removePhoto: 'Remove this photo?',
       photoTips: 'Tip: well-lit photos from the front, side, back and interior.',
-      documentsHint: 'Upload the registration, insurance and tax sticker. Only the verification team sees them, and they increase trust in your listing.',
+      documentsHint:
+        'Upload the registration, insurance and tax sticker. Only the verification team sees them, and they increase trust in your listing.',
       expires: 'Expires {date}',
       expired: 'Expired',
       noDocuments: "You haven't uploaded documents yet.",
@@ -718,7 +737,8 @@ export const EN: Shape<typeof ES> = {
       sendDocument: 'Send document',
       documentSent: 'Document sent for review',
       removeDocument: 'Delete this document?',
-      blocksHint: "Block dates when the vehicle won't be available (personal use, maintenance or bookings outside the app).",
+      blocksHint:
+        "Block dates when the vehicle won't be available (personal use, maintenance or bookings outside the app).",
       noBlocks: 'No blocked dates.',
       addBlock: 'Block dates',
       blockNotes: 'Note (optional)',
@@ -734,7 +754,8 @@ export const EN: Shape<typeof ES> = {
       empty: 'Add vehicles to see their calendar.',
     },
     team: {
-      intro: 'Add your employees so they can manage the fleet and bookings. They need an account in the app.',
+      intro:
+        'Add your employees so they can manage the fleet and bookings. They need an account in the app.',
       emailPlaceholder: "Employee's email",
       add: 'Add',
       note: 'Up to 10 members per company.',
@@ -745,6 +766,8 @@ export const EN: Shape<typeof ES> = {
     },
   },
   admin: {
+    rejectCompanyConfirm:
+      'Reject the company {name}? Its vehicles can’t be published until it’s verified.',
     title: 'Admin',
     renterVerifications: 'Verify guests',
     hosts: 'Hosts',

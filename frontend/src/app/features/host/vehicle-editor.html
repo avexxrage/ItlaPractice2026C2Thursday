@@ -1,8 +1,13 @@
 <div class="page narrow">
-  <app-page-head [title]="(isNew() ? 'host.editor.newTitle' : 'host.editor.editTitle') | t" [back]="isNew() ? '/anfitrion/vehiculos' : '/anfitrion/vehiculos/' + id()" />
+  <app-page-head
+    [title]="(isNew() ? 'host.editor.newTitle' : 'host.editor.editTitle') | t"
+    [back]="isNew() ? '/anfitrion/vehiculos' : '/anfitrion/vehiculos/' + id()"
+  />
 
   @if (loading()) {
     <div class="center-load"><span class="spinner"></span></div>
+  } @else if (loadError(); as message) {
+    <app-load-error [message]="message" (retry)="retryLoad()" />
   } @else {
     <div class="steps" aria-hidden="true">
       @for (s of [1, 2, 3, 4]; track s) {
@@ -19,33 +24,70 @@
             <div class="grid-2">
               <div class="field" [class.invalid]="errors()['brand']">
                 <label for="brand">{{ 'vehicle.brand' | t }}</label>
-                <input id="brand" name="brand" maxlength="50" placeholder="Toyota" [(ngModel)]="form.brand" />
-                @if (errors()['brand']; as e) { <span class="error">{{ e }}</span> }
+                <input
+                  id="brand"
+                  name="brand"
+                  maxlength="50"
+                  placeholder="Toyota"
+                  [(ngModel)]="form.brand"
+                />
+                @if (errors()['brand']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
               <div class="field" [class.invalid]="errors()['model']">
                 <label for="model">{{ 'vehicle.model' | t }}</label>
-                <input id="model" name="model" maxlength="50" placeholder="Corolla" [(ngModel)]="form.model" />
-                @if (errors()['model']; as e) { <span class="error">{{ e }}</span> }
+                <input
+                  id="model"
+                  name="model"
+                  maxlength="50"
+                  placeholder="Corolla"
+                  [(ngModel)]="form.model"
+                />
+                @if (errors()['model']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
             </div>
             <div class="grid-2">
               <div class="field" [class.invalid]="errors()['year']">
                 <label for="year">{{ 'vehicle.year' | t }}</label>
-                <input id="year" name="year" type="number" inputmode="numeric" min="1980" [max]="maxYear" [(ngModel)]="form.year" />
-                @if (errors()['year']; as e) { <span class="error">{{ e }}</span> }
+                <input
+                  id="year"
+                  name="year"
+                  type="number"
+                  inputmode="numeric"
+                  min="1980"
+                  [max]="maxYear"
+                  [(ngModel)]="form.year"
+                />
+                @if (errors()['year']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
               <div class="field" [class.invalid]="errors()['color']">
                 <label for="color">{{ 'vehicle.color' | t }}</label>
                 <input id="color" name="color" maxlength="30" [(ngModel)]="form.color" />
-                @if (errors()['color']; as e) { <span class="error">{{ e }}</span> }
+                @if (errors()['color']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
             </div>
             @if (isNew()) {
               <div class="field" [class.invalid]="errors()['licensePlate']">
                 <label for="plate">{{ 'vehicle.plate' | t }}</label>
-                <input id="plate" name="plate" maxlength="15" autocapitalize="characters" placeholder="A123456" [(ngModel)]="form.licensePlate" />
+                <input
+                  id="plate"
+                  name="plate"
+                  maxlength="15"
+                  autocapitalize="characters"
+                  placeholder="A123456"
+                  [(ngModel)]="form.licensePlate"
+                />
                 <span class="hint">{{ 'host.editor.plateHint' | t }}</span>
-                @if (errors()['licensePlate']; as e) { <span class="error">{{ e }}</span> }
+                @if (errors()['licensePlate']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
             }
             <div class="field">
@@ -77,20 +119,49 @@
             <div class="grid-2">
               <div class="field" [class.invalid]="errors()['seats']">
                 <label for="seats">{{ 'vehicle.seats' | t }}</label>
-                <input id="seats" name="seats" type="number" inputmode="numeric" min="1" max="60" [(ngModel)]="form.seats" />
-                @if (errors()['seats']; as e) { <span class="error">{{ e }}</span> }
+                <input
+                  id="seats"
+                  name="seats"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="60"
+                  [(ngModel)]="form.seats"
+                />
+                @if (errors()['seats']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
               <div class="field" [class.invalid]="errors()['mileage']">
                 <label for="mileage">{{ 'vehicle.mileage' | t }}</label>
-                <input id="mileage" name="mileage" type="number" inputmode="numeric" min="0" [(ngModel)]="form.mileage" />
-                @if (errors()['mileage']; as e) { <span class="error">{{ e }}</span> }
+                <input
+                  id="mileage"
+                  name="mileage"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  [(ngModel)]="form.mileage"
+                />
+                @if (errors()['mileage']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
             </div>
             <div class="field" [class.invalid]="errors()['estimatedCommercialValue']">
               <label for="value">{{ 'vehicle.value' | t }}</label>
-              <input id="value" name="value" type="number" inputmode="decimal" min="1" [(ngModel)]="form.estimatedCommercialValue" placeholder="RD$" />
+              <input
+                id="value"
+                name="value"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                [(ngModel)]="form.estimatedCommercialValue"
+                placeholder="RD$"
+              />
               <span class="hint">{{ 'host.editor.valueHint' | t }}</span>
-              @if (errors()['estimatedCommercialValue']; as e) { <span class="error">{{ e }}</span> }
+              @if (errors()['estimatedCommercialValue']; as e) {
+                <span class="error">{{ e }}</span>
+              }
             </div>
           </div>
         }
@@ -105,18 +176,36 @@
                   <option [value]="p">{{ p }}</option>
                 }
               </select>
-              @if (errors()['province']; as e) { <span class="error">{{ e }}</span> }
+              @if (errors()['province']; as e) {
+                <span class="error">{{ e }}</span>
+              }
             </div>
             <div class="field" [class.invalid]="errors()['city']">
               <label for="city">{{ 'vehicle.city' | t }}</label>
-              <input id="city" name="city" maxlength="80" [(ngModel)]="form.city" [placeholder]="'host.editor.cityPlaceholder' | t" />
-              @if (errors()['city']; as e) { <span class="error">{{ e }}</span> }
+              <input
+                id="city"
+                name="city"
+                maxlength="80"
+                [(ngModel)]="form.city"
+                [placeholder]="'host.editor.cityPlaceholder' | t"
+              />
+              @if (errors()['city']; as e) {
+                <span class="error">{{ e }}</span>
+              }
             </div>
             <div class="field" [class.invalid]="errors()['pickupAddress']">
               <label for="address">{{ 'host.editor.pickupAddress' | t }}</label>
-              <textarea id="address" name="address" rows="2" maxlength="250" [(ngModel)]="form.pickupAddress"></textarea>
+              <textarea
+                id="address"
+                name="address"
+                rows="2"
+                maxlength="250"
+                [(ngModel)]="form.pickupAddress"
+              ></textarea>
               <span class="hint">{{ 'host.editor.addressPrivate' | t }}</span>
-              @if (errors()['pickupAddress']; as e) { <span class="error">{{ e }}</span> }
+              @if (errors()['pickupAddress']; as e) {
+                <span class="error">{{ e }}</span>
+              }
             </div>
           </div>
         }
@@ -125,76 +214,191 @@
           <div class="stack">
             <div class="field" [class.invalid]="errors()['dailyRate']">
               <label for="rate">{{ 'vehicle.dailyRate' | t }}</label>
-              <input id="rate" name="rate" type="number" inputmode="decimal" min="1" [(ngModel)]="form.dailyRate" placeholder="RD$" />
-              @if (errors()['dailyRate']; as e) { <span class="error">{{ e }}</span> }
+              <input
+                id="rate"
+                name="rate"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                [(ngModel)]="form.dailyRate"
+                placeholder="RD$"
+              />
+              @if (errors()['dailyRate']; as e) {
+                <span class="error">{{ e }}</span>
+              }
             </div>
             <div class="grid-2">
               <div class="field" [class.invalid]="errors()['weeklyDiscountPercent']">
                 <label for="weekly">{{ 'host.editor.weekly' | t }}</label>
-                <input id="weekly" name="weekly" type="number" inputmode="numeric" min="0" max="60" [(ngModel)]="form.weeklyDiscountPercent" />
-                @if (errors()['weeklyDiscountPercent']; as e) { <span class="error">{{ e }}</span> }
+                <input
+                  id="weekly"
+                  name="weekly"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="60"
+                  [(ngModel)]="form.weeklyDiscountPercent"
+                />
+                @if (errors()['weeklyDiscountPercent']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
               <div class="field" [class.invalid]="errors()['monthlyDiscountPercent']">
                 <label for="monthly">{{ 'host.editor.monthly' | t }}</label>
-                <input id="monthly" name="monthly" type="number" inputmode="numeric" min="0" max="60" [(ngModel)]="form.monthlyDiscountPercent" />
-                @if (errors()['monthlyDiscountPercent']; as e) { <span class="error">{{ e }}</span> }
+                <input
+                  id="monthly"
+                  name="monthly"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="60"
+                  [(ngModel)]="form.monthlyDiscountPercent"
+                />
+                @if (errors()['monthlyDiscountPercent']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
             </div>
             <div class="grid-2">
               <div class="field" [class.invalid]="errors()['minTripDays']">
                 <label for="min">{{ 'host.editor.minDays' | t }}</label>
-                <input id="min" name="min" type="number" inputmode="numeric" min="1" max="90" [(ngModel)]="form.minTripDays" />
-                @if (errors()['minTripDays']; as e) { <span class="error">{{ e }}</span> }
+                <input
+                  id="min"
+                  name="min"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="90"
+                  [(ngModel)]="form.minTripDays"
+                />
+                @if (errors()['minTripDays']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
               <div class="field" [class.invalid]="errors()['maxTripDays']">
                 <label for="max">{{ 'host.editor.maxDays' | t }}</label>
-                <input id="max" name="max" type="number" inputmode="numeric" min="1" max="90" [(ngModel)]="form.maxTripDays" />
-                @if (errors()['maxTripDays']; as e) { <span class="error">{{ e }}</span> }
+                <input
+                  id="max"
+                  name="max"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="90"
+                  [(ngModel)]="form.maxTripDays"
+                />
+                @if (errors()['maxTripDays']; as e) {
+                  <span class="error">{{ e }}</span>
+                }
               </div>
             </div>
             <div class="field" [class.invalid]="errors()['advanceNoticeHours']">
               <label for="notice">{{ 'host.editor.notice' | t }}</label>
-              <input id="notice" name="notice" type="number" inputmode="numeric" min="0" max="168" [(ngModel)]="form.advanceNoticeHours" />
-              @if (errors()['advanceNoticeHours']; as e) { <span class="error">{{ e }}</span> }
+              <input
+                id="notice"
+                name="notice"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="168"
+                [(ngModel)]="form.advanceNoticeHours"
+              />
+              @if (errors()['advanceNoticeHours']; as e) {
+                <span class="error">{{ e }}</span>
+              }
             </div>
 
             <div class="toggles">
               <label class="switch-row">
-                <span><span class="bold">{{ 'host.editor.instant' | t }}</span><br /><span class="small muted">{{ 'host.editor.instantHint' | t }}</span></span>
-                <input type="checkbox" class="switch" name="instant" [(ngModel)]="form.instantBook" />
+                <span
+                  ><span class="bold">{{ 'host.editor.instant' | t }}</span
+                  ><br /><span class="small muted">{{ 'host.editor.instantHint' | t }}</span></span
+                >
+                <input
+                  type="checkbox"
+                  class="switch"
+                  name="instant"
+                  [(ngModel)]="form.instantBook"
+                />
               </label>
               <label class="switch-row">
-                <span><span class="bold">{{ 'host.editor.kmLimit' | t }}</span><br /><span class="small muted">{{ 'host.editor.kmLimitHint' | t }}</span></span>
+                <span
+                  ><span class="bold">{{ 'host.editor.kmLimit' | t }}</span
+                  ><br /><span class="small muted">{{ 'host.editor.kmLimitHint' | t }}</span></span
+                >
                 <input type="checkbox" class="switch" name="kmLimited" [(ngModel)]="kmLimited" />
               </label>
               @if (kmLimited) {
                 <div class="grid-2 sub">
                   <div class="field" [class.invalid]="errors()['dailyDistanceLimitKm']">
                     <label for="km">{{ 'host.editor.kmPerDay' | t }}</label>
-                    <input id="km" name="km" type="number" inputmode="numeric" min="50" max="2000" [(ngModel)]="form.dailyDistanceLimitKm" />
-                    @if (errors()['dailyDistanceLimitKm']; as e) { <span class="error">{{ e }}</span> }
+                    <input
+                      id="km"
+                      name="km"
+                      type="number"
+                      inputmode="numeric"
+                      min="50"
+                      max="2000"
+                      [(ngModel)]="form.dailyDistanceLimitKm"
+                    />
+                    @if (errors()['dailyDistanceLimitKm']; as e) {
+                      <span class="error">{{ e }}</span>
+                    }
                   </div>
                   <div class="field" [class.invalid]="errors()['extraKmPrice']">
                     <label for="extra">{{ 'host.editor.extraKm' | t }}</label>
-                    <input id="extra" name="extra" type="number" inputmode="decimal" min="1" [(ngModel)]="form.extraKmPrice" placeholder="RD$" />
-                    @if (errors()['extraKmPrice']; as e) { <span class="error">{{ e }}</span> }
+                    <input
+                      id="extra"
+                      name="extra"
+                      type="number"
+                      inputmode="decimal"
+                      min="1"
+                      [(ngModel)]="form.extraKmPrice"
+                      placeholder="RD$"
+                    />
+                    @if (errors()['extraKmPrice']; as e) {
+                      <span class="error">{{ e }}</span>
+                    }
                   </div>
                 </div>
               }
               <label class="switch-row">
-                <span><span class="bold">{{ 'host.editor.delivery' | t }}</span><br /><span class="small muted">{{ 'host.editor.deliveryHint' | t }}</span></span>
-                <input type="checkbox" class="switch" name="delivery" [(ngModel)]="form.offersDelivery" />
+                <span
+                  ><span class="bold">{{ 'host.editor.delivery' | t }}</span
+                  ><br /><span class="small muted">{{ 'host.editor.deliveryHint' | t }}</span></span
+                >
+                <input
+                  type="checkbox"
+                  class="switch"
+                  name="delivery"
+                  [(ngModel)]="form.offersDelivery"
+                />
               </label>
               @if (form.offersDelivery) {
                 <div class="stack sub">
                   <div class="field" [class.invalid]="errors()['deliveryFee']">
                     <label for="fee">{{ 'host.editor.deliveryFee' | t }}</label>
-                    <input id="fee" name="fee" type="number" inputmode="decimal" min="0" [(ngModel)]="form.deliveryFee" placeholder="RD$" />
-                    @if (errors()['deliveryFee']; as e) { <span class="error">{{ e }}</span> }
+                    <input
+                      id="fee"
+                      name="fee"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      [(ngModel)]="form.deliveryFee"
+                      placeholder="RD$"
+                    />
+                    @if (errors()['deliveryFee']; as e) {
+                      <span class="error">{{ e }}</span>
+                    }
                   </div>
                   <div class="field">
                     <label for="dnotes">{{ 'host.editor.deliveryNotes' | t }}</label>
-                    <input id="dnotes" name="dnotes" maxlength="250" [(ngModel)]="form.deliveryNotes" [placeholder]="'host.editor.deliveryNotesPlaceholder' | t" />
+                    <input
+                      id="dnotes"
+                      name="dnotes"
+                      maxlength="250"
+                      [(ngModel)]="form.deliveryNotes"
+                      [placeholder]="'host.editor.deliveryNotesPlaceholder' | t"
+                    />
                   </div>
                   <label class="check">
                     <input type="checkbox" name="airport" [(ngModel)]="form.airportDelivery" />
@@ -203,12 +407,27 @@
                 </div>
               }
               <label class="switch-row">
-                <span><span class="bold">{{ 'host.editor.rideshare' | t }}</span><br /><span class="small muted">{{ 'host.editor.rideshareHint' | t }}</span></span>
-                <input type="checkbox" class="switch" name="rideshare" [(ngModel)]="form.rideshareAllowed" />
+                <span
+                  ><span class="bold">{{ 'host.editor.rideshare' | t }}</span
+                  ><br /><span class="small muted">{{
+                    'host.editor.rideshareHint' | t
+                  }}</span></span
+                >
+                <input
+                  type="checkbox"
+                  class="switch"
+                  name="rideshare"
+                  [(ngModel)]="form.rideshareAllowed"
+                />
               </label>
               <label class="switch-row">
                 <span class="bold">{{ 'host.editor.smoking' | t }}</span>
-                <input type="checkbox" class="switch" name="smoking" [(ngModel)]="form.smokingAllowed" />
+                <input
+                  type="checkbox"
+                  class="switch"
+                  name="smoking"
+                  [(ngModel)]="form.smokingAllowed"
+                />
               </label>
               <label class="switch-row">
                 <span class="bold">{{ 'host.editor.pets' | t }}</span>
@@ -221,24 +440,40 @@
           <h2 class="step-title">{{ 'host.editor.step4' | t }}</h2>
           <div class="field">
             <label for="description">{{ 'vehicle.description' | t }}</label>
-            <textarea id="description" name="description" rows="7" maxlength="1000" [(ngModel)]="form.description" [placeholder]="'host.editor.descriptionPlaceholder' | t"></textarea>
-            <span class="hint">{{ (form.description?.length ?? 0) }}/1000</span>
+            <textarea
+              id="description"
+              name="description"
+              rows="7"
+              maxlength="1000"
+              [(ngModel)]="form.description"
+              [placeholder]="'host.editor.descriptionPlaceholder' | t"
+            ></textarea>
+            <span class="hint">{{ form.description?.length ?? 0 }}/1000</span>
           </div>
           @if (isNew()) {
-            <div class="notice"><app-icon name="camera" /><span class="small">{{ 'host.editor.photosNext' | t }}</span></div>
+            <div class="notice">
+              <app-icon name="camera" /><span class="small">{{
+                'host.editor.photosNext' | t
+              }}</span>
+            </div>
           }
         }
       }
 
       <div class="nav-buttons">
         @if (step() > 1) {
-          <button type="button" class="btn secondary" (click)="back()">{{ 'common.back' | t }}</button>
+          <button type="button" class="btn secondary" (click)="back()">
+            {{ 'common.back' | t }}
+          </button>
         }
         <button type="submit" class="btn" [disabled]="busy()">
           @if (busy()) {
             <span class="spinner"></span>
           }
-          {{ (step() === 4 ? (isNew() ? 'host.editor.create' : 'common.save') : 'common.continue') | t }}
+          {{
+            (step() === 4 ? (isNew() ? 'host.editor.create' : 'common.save') : 'common.continue')
+              | t
+          }}
         </button>
       </div>
     </form>

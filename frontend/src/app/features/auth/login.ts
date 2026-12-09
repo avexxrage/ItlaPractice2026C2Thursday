@@ -5,6 +5,7 @@ import { AuthService } from '../../core/auth.service';
 import { safeReturnUrl } from '../../core/guards';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ToastService } from '../../core/toast.service';
+import { Brand } from '../../shared/brand';
 import { Icon } from '../../shared/icon';
 import { PageHead } from '../../shared/ui';
 import { environment } from '../../../environments/environment';
@@ -12,12 +13,12 @@ import { environment } from '../../../environments/environment';
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icon, PageHead, TranslatePipe],
+  imports: [FormsModule, RouterLink, Icon, PageHead, TranslatePipe, Brand],
   template: `
     <div class="page narrow">
       <app-page-head [title]="''" back="/" />
       <div class="intro">
-        <span class="logo" aria-hidden="true"><app-icon name="car" [size]="26" [stroke]="2.2" /></span>
+        <app-brand class="logo" [word]="false" />
         <h1>{{ 'auth.welcome' | t: { app: appName } }}</h1>
         <p class="muted">{{ 'auth.loginSubtitle' | t }}</p>
       </div>
@@ -25,13 +26,33 @@ import { environment } from '../../../environments/environment';
       <form class="stack" (ngSubmit)="submit()" #form="ngForm" novalidate>
         <div class="field">
           <label for="email">{{ 'auth.email' | t }}</label>
-          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required [(ngModel)]="email" />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            required
+            [(ngModel)]="email"
+          />
         </div>
         <div class="field">
           <label for="password">{{ 'auth.password' | t }}</label>
           <div class="password">
-            <input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" required [(ngModel)]="password" />
-            <button type="button" class="icon-btn" (click)="showPassword.set(!showPassword())" [attr.aria-label]="'auth.showPassword' | t">
+            <input
+              id="password"
+              name="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              autocomplete="current-password"
+              required
+              [(ngModel)]="password"
+            />
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="'auth.showPassword' | t"
+            >
               <app-icon [name]="showPassword() ? 'eye' : 'lock'" [size]="18" />
             </button>
           </div>
@@ -51,16 +72,34 @@ import { environment } from '../../../environments/environment';
       <hr class="divider" />
       <p class="center">
         {{ 'auth.noAccount' | t }}
-        <a routerLink="/registro" [queryParams]="{ volver: volver() }" class="bold">{{ 'auth.createAccount' | t }}</a>
+        <a routerLink="/registro" [queryParams]="{ volver: volver() }" class="bold">{{
+          'auth.createAccount' | t
+        }}</a>
       </p>
     </div>
   `,
   styles: `
-    .intro { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 24px; }
-    .logo { width: 52px; height: 52px; border-radius: 14px; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; margin-bottom: 8px; }
-    .password { position: relative; }
-    .password input { padding-right: 48px !important; }
-    .password .icon-btn { position: absolute; right: 4px; top: 4px; }
+    .intro {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 8px 0 24px;
+    }
+    .logo {
+      font-size: 42px;
+      margin-bottom: 8px;
+    }
+    .password {
+      position: relative;
+    }
+    .password input {
+      padding-right: 48px !important;
+    }
+    .password .icon-btn {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+    }
   `,
 })
 export class LoginPage {
@@ -87,9 +126,15 @@ export class LoginPage {
       const user = await this.auth.login(this.email.trim(), this.password);
       const target = safeReturnUrl(this.volver(), user.role === 'Admin' ? '/admin' : '/');
       if (user.status === 'PendingVerification') {
-        await this.router.navigate(['/verificar-correo'], { queryParams: { volver: target }, replaceUrl: true });
+        await this.router.navigate(['/verificar-correo'], {
+          queryParams: { volver: target },
+          replaceUrl: true,
+        });
       } else if (user.mustAcceptTerms) {
-        await this.router.navigate(['/cuenta/terminos'], { queryParams: { volver: target }, replaceUrl: true });
+        await this.router.navigate(['/cuenta/terminos'], {
+          queryParams: { volver: target },
+          replaceUrl: true,
+        });
       } else {
         await this.router.navigateByUrl(target, { replaceUrl: true });
       }

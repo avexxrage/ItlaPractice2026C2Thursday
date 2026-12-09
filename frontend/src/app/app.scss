@@ -58,8 +58,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-strong);
+  color: var(--on-strong);
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 18px;
@@ -130,21 +130,8 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-weight: 800;
-    font-size: 1.25rem;
+    font-size: 1.45rem;
     color: var(--text);
-    letter-spacing: -0.02em;
-  }
-
-  .logo {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: var(--brand);
-    color: var(--on-brand);
   }
 
   .top-links {

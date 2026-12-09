@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Rueda</string>
-    <string name="title_activity_main">Rueda</string>
-    <string name="package_name">com.rueda.alquiler</string>
-    <string name="custom_url_scheme">com.rueda.alquiler</string>
+    <string name="app_name">CariKeys</string>
+    <string name="title_activity_main">CariKeys</string>
+    <string name="package_name">com.carikeys.app</string>
+    <string name="custom_url_scheme">com.carikeys.app</string>
 </resources>

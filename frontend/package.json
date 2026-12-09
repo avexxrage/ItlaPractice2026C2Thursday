@@ -1,5 +1,5 @@
 {
-  "name": "rueda-app",
+  "name": "carikeys-app",
   "version": "1.0.0",
   "scripts": {
     "ng": "ng",
@@ -25,10 +25,13 @@
     "@capacitor/android": "^9.0.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
     "@capacitor/keyboard": "^9.0.0",
     "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
     "@capacitor/splash-screen": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",
+    "@fontsource/bricolage-grotesque": "^5.3.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
