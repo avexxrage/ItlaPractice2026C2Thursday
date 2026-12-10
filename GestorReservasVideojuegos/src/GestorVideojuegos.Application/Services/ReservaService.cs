@@ -57,7 +57,7 @@ public class ReservaService : GenericService<Reserva, ReservaDto, ReservaCreateD
         var precio = await ValidarYCalcularAsync(dto, id);
         _mapper.Map(dto, reserva);
         AplicarPrecio(reserva, precio);
-        reserva.FechaModificacion = DateTime.UtcNow;
+        reserva.MarcarModificado();
 
         Repo.Update(reserva);
         await _unitOfWork.SaveChangesAsync();
@@ -117,19 +117,18 @@ public class ReservaService : GenericService<Reserva, ReservaDto, ReservaCreateD
             throw new BusinessException("La sesión solo se puede iniciar desde 15 minutos antes de la hora reservada.");
         if (DateTime.Now > r.FechaFin)
             throw new BusinessException("El tiempo reservado ya terminó. Marca la reserva como \"no asistió\" o cancélala.");
-        if (r.Estacion!.Estado is EstadoEstacion.Mantenimiento or EstadoEstacion.FueraDeServicio)
+        if (!r.Estacion!.EstaOperativa())
             throw new BusinessException($"La estación {r.Estacion.Codigo} no está disponible en este momento.");
 
         r.Estado = EstadoReserva.EnCurso;
-        r.Estacion.Estado = EstadoEstacion.Ocupada;
+        r.Estacion.Ocupar();
     });
 
     public Task<ReservaDto> FinalizarAsync(int id) => CambiarEstadoAsync(id, r =>
     {
         Exigir(r, EstadoReserva.EnCurso);
         r.Estado = EstadoReserva.Finalizada;
-        if (r.Estacion!.Estado == EstadoEstacion.Ocupada)
-            r.Estacion.Estado = EstadoEstacion.Disponible;
+        r.Estacion!.Liberar();
     });
 
     public Task<ReservaDto> CancelarAsync(int id) => CambiarEstadoAsync(id, r =>
@@ -152,7 +151,7 @@ public class ReservaService : GenericService<Reserva, ReservaDto, ReservaCreateD
             ?? throw new KeyNotFoundException($"No existe la reserva {id}.");
 
         cambio(reserva);
-        reserva.FechaModificacion = DateTime.UtcNow;
+        reserva.MarcarModificado();
         await _unitOfWork.SaveChangesAsync();
         return (await GetByIdAsync(id))!;
     }
@@ -191,7 +190,7 @@ public class ReservaService : GenericService<Reserva, ReservaDto, ReservaCreateD
             .FirstOrDefaultAsync(e => e.Id == dto.EstacionId)
             ?? throw new BusinessException("La estación indicada no existe.");
 
-        if (estacion.Estado is EstadoEstacion.Mantenimiento or EstadoEstacion.FueraDeServicio)
+        if (!estacion.EstaOperativa())
             throw new BusinessException($"La estación {estacion.Codigo} está en {(estacion.Estado == EstadoEstacion.Mantenimiento ? "mantenimiento" : "fuera de servicio")}.");
 
         var activos = Reserva.EstadosActivos;
@@ -242,9 +241,8 @@ public class ReservaService : GenericService<Reserva, ReservaDto, ReservaCreateD
             if (!instalado)
                 throw new BusinessException($"\"{juego.Titulo}\" no está instalado en la estación {estacion.Codigo}.");
 
-            var edadMinima = Textos.EdadMinima(juego.Clasificacion);
-            if (cliente is not null && cliente.EdadEn(inicio) < edadMinima)
-                throw new BusinessException($"\"{juego.Titulo}\" es para mayores de {edadMinima} años y el cliente tiene {cliente.EdadEn(inicio)}.");
+            if (cliente is not null && !cliente.PuedeJugar(juego, inicio))
+                throw new BusinessException($"\"{juego.Titulo}\" es para mayores de {juego.EdadMinima} años y el cliente tiene {cliente.EdadEn(inicio)}.");
         }
 
         return await CalcularPrecioAsync(estacion, inicio, fin, cliente?.Membresia);
@@ -260,9 +258,7 @@ public class ReservaService : GenericService<Reserva, ReservaDto, ReservaCreateD
         if (horario is null || horario.Cerrado)
             throw new BusinessException($"El centro no abre los {dia}.");
 
-        var apertura = inicio.Date + horario.HoraApertura;
-        var cierre = inicio.Date + horario.HoraCierre;
-        if (inicio < apertura || fin > cierre)
+        if (!horario.Cubre(inicio, fin))
             throw new BusinessException(
                 $"Los {dia} el centro abre de {Textos.Hora(horario.HoraApertura)} a {Textos.Hora(horario.HoraCierre)}; la reserva debe quedar dentro de ese horario.");
     }
@@ -274,10 +270,8 @@ public class ReservaService : GenericService<Reserva, ReservaDto, ReservaCreateD
             .Where(t => t.Activa && t.TipoEstacionId == estacion.TipoEstacionId)
             .ToListAsync();
 
-        var hora = inicio.TimeOfDay;
         var tarifa = tarifas
-            .Where(t => t.DiaSemana == null || t.DiaSemana == inicio.DayOfWeek)
-            .Where(t => t.HoraInicio <= hora && hora < t.HoraFin)
+            .Where(t => t.AplicaA(inicio))
             .OrderByDescending(t => t.DiaSemana.HasValue) // la tarifa de un día concreto gana a la general
             .ThenBy(t => t.PrecioHora)
             .FirstOrDefault();
@@ -286,7 +280,7 @@ public class ReservaService : GenericService<Reserva, ReservaDto, ReservaCreateD
         var precioHora = tarifa?.PrecioHora ?? estacion.TipoEstacion!.PrecioBaseHora;
         var subtotal = Math.Round(horas * precioHora, 2);
         var porcentaje = membresia?.PorcentajeDescuento ?? 0;
-        var descuento = Math.Round(subtotal * porcentaje / 100m, 2);
+        var descuento = membresia?.CalcularDescuento(subtotal) ?? 0;
 
         return new Precio(horas, precioHora, tarifa?.Nombre ?? "Precio base", subtotal, porcentaje, descuento);
     }
@@ -302,14 +296,7 @@ public class ReservaService : GenericService<Reserva, ReservaDto, ReservaCreateD
         return await CalcularPrecioAsync(estacion, inicio, fin, membresia);
     }
 
-    private static void AplicarPrecio(Reserva r, Precio p)
-    {
-        r.HorasReservadas = p.Horas;
-        r.PrecioHora = p.PrecioHora;
-        r.Subtotal = p.Subtotal;
-        r.Descuento = p.Descuento;
-        r.Total = p.Subtotal - p.Descuento;
-    }
+    private static void AplicarPrecio(Reserva r, Precio p) => r.CalcularTotal(p.PrecioHora, p.Porcentaje);
 
     private sealed record Precio(decimal Horas, decimal PrecioHora, string Tarifa, decimal Subtotal, decimal Porcentaje, decimal Descuento)
     {

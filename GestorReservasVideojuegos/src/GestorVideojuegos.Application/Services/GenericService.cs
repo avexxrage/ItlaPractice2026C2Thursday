@@ -9,16 +9,17 @@ namespace GestorVideojuegos.Application.Services;
 /// <summary>
 /// Implementación base reutilizable del CRUD. Usa Unit of Work + Repository
 /// (inyectados por abstracción) y AutoMapper para el mapeo Entidad &lt;-&gt; DTO.
+/// Es ABSTRACTA: no se usa directamente, cada servicio concreto la hereda.
 /// Las clases hijas solo sobrescriben lo que cambia: qué relaciones incluir
 /// (<see cref="ConsultaDetallada"/>) y qué reglas validar (<see cref="ValidarAsync"/>).
 /// </summary>
-public class GenericService<TEntity, TDto, TCreateDto> : IGenericService<TDto, TCreateDto>
+public abstract class GenericService<TEntity, TDto, TCreateDto> : IGenericService<TDto, TCreateDto>
     where TEntity : BaseEntity
 {
     protected readonly IUnitOfWork _unitOfWork;
     protected readonly IMapper _mapper;
 
-    public GenericService(IUnitOfWork unitOfWork, IMapper mapper)
+    protected GenericService(IUnitOfWork unitOfWork, IMapper mapper)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
@@ -63,7 +64,7 @@ public class GenericService<TEntity, TDto, TCreateDto> : IGenericService<TDto, T
 
         await ValidarAsync(dto, id);
         _mapper.Map(dto, entity);
-        entity.FechaModificacion = DateTime.UtcNow;
+        entity.MarcarModificado();
         Repo.Update(entity);
         await _unitOfWork.SaveChangesAsync();
         return await GetByIdAsync(id);

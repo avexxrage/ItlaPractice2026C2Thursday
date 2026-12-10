@@ -11,14 +11,6 @@ public static class Textos
 
     public static string Hora(TimeSpan hora) => hora.ToString(@"hh\:mm");
 
-    public static int EdadMinima(ClasificacionEdad c) => c switch
-    {
-        ClasificacionEdad.Mayores10 => 10,
-        ClasificacionEdad.Adolescentes => 13,
-        ClasificacionEdad.Maduro => 17,
-        _ => 0
-    };
-
     public static string Estado(EstadoReserva e) => e switch
     {
         EstadoReserva.EnCurso => "en curso",

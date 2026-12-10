@@ -9,6 +9,46 @@ namespace GestorVideojuegos.Domain.Entities;
 /// </summary>
 public class Reserva : BaseEntity
 {
+    public Reserva() { }
+
+    public Reserva(int clienteId, int estacionId, DateTime fechaInicio, DateTime fechaFin)
+    {
+        ClienteId = clienteId;
+        EstacionId = estacionId;
+        FechaInicio = fechaInicio;
+        FechaFin = fechaFin;
+    }
+
+    public override string ObtenerDescripcion() => $"#{Id} {FechaInicio:dd/MM HH:mm}-{FechaFin:HH:mm} ({Estado})";
+
+    /// <summary>Duración en horas.</summary>
+    public decimal CalcularHoras() => Math.Round((decimal)(FechaFin - FechaInicio).TotalHours, 2);
+
+    /// <summary>¿Ocupa la estación? (pendiente, confirmada o en curso)</summary>
+    public bool EstaActiva() => EstadosActivos.Contains(Estado);
+
+    /// <summary>¿Choca con un rango de tiempo? (sobrecarga 1: fechas)</summary>
+    public bool SeSolapaCon(DateTime inicio, DateTime fin) => FechaInicio < fin && inicio < FechaFin;
+
+    /// <summary>¿Choca con otra reserva activa de la misma estación? (sobrecarga 2: otra reserva)</summary>
+    public bool SeSolapaCon(Reserva otra) =>
+        otra.Id != Id && otra.EstacionId == EstacionId && otra.EstaActiva() && SeSolapaCon(otra.FechaInicio, otra.FechaFin);
+
+    /// <summary>Calcula el precio sin descuento (sobrecarga 1).</summary>
+    public void CalcularTotal(decimal precioHora) => CalcularTotal(precioHora, 0);
+
+    /// <summary>Calcula el precio aplicando un porcentaje de descuento (sobrecarga 2).</summary>
+    public void CalcularTotal(decimal precioHora, decimal porcentajeDescuento)
+    {
+        HorasReservadas = CalcularHoras();
+        PrecioHora = precioHora;
+        Subtotal = Math.Round(HorasReservadas * precioHora, 2);
+        Descuento = Math.Round(Subtotal * porcentajeDescuento / 100m, 2);
+        Total = Subtotal - Descuento;
+    }
+
+    public decimal TotalPagado() => Pagos.Sum(p => p.Monto);
+
     public DateTime FechaInicio { get; set; }
     public DateTime FechaFin { get; set; }
     public EstadoReserva Estado { get; set; } = EstadoReserva.Pendiente;

@@ -19,6 +19,32 @@ cada servicio, **controlador genérico** (`GenericController`) heredado por cada
 (DataAnnotations), **inyección de dependencias** por capa y **middleware** global de errores.
 En el frontend, cada página hereda de `CrudPage`, que tiene la lógica común de listar, crear, editar y eliminar.
 
+## Arquitectura distribuida
+
+El sistema está dividido en dos aplicaciones que corren por separado y se comunican por la red:
+
+- **Servidor (API REST)** en `http://localhost:5260`: contiene la lógica de negocio y el acceso a la base de datos.
+- **Cliente web (Angular)** en `http://localhost:4200`: la interfaz que usa el personal del centro. No toca la base
+  de datos; todo lo pide a la API por HTTP en formato JSON (CORS habilitado para el cliente).
+
+Así, el frontend y el backend pueden desplegarse en máquinas distintas y la API podría atender a otros clientes
+(por ejemplo, una app móvil) sin cambios.
+
+## Conceptos de POO aplicados
+
+Diagrama de clases: [`docs/diagrama-clases.png`](docs/diagrama-clases.png) (fuente Mermaid en `docs/diagrama-clases.mmd`).
+Documento de requerimientos: [`docs/Requerimientos.md`](docs/Requerimientos.md).
+
+| Concepto | Dónde está |
+|---|---|
+| **Clases normales** | Las 13 entidades de `Domain/Entities` (Estacion, Cliente, Reserva, Juego…) con sus atributos y métodos propios: `Estacion.Ocupar()`, `Cliente.PuedeJugar()`, `Reserva.CalcularTotal()`, `Membresia.CalcularDescuento()`… |
+| **Constructores** | Cada entidad tiene un constructor vacío (lo usa EF Core) y uno con parámetros, por ejemplo `new Cliente(nombres, apellidos, cedula, fechaNacimiento)` y `new Reserva(clienteId, estacionId, inicio, fin)`. `BaseEntity` tiene un constructor `protected` que asigna la fecha de creación. Los servicios reciben sus dependencias por constructor. |
+| **Clases abstractas** | `BaseEntity` es abstracta y declara el método abstracto `ObtenerDescripcion()`, que cada entidad implementa con `override`. `GenericService<,,>` y `GenericController<,>` también son abstractas: cada servicio y controlador concreto las hereda. En el frontend, `CrudPage<T>` es la clase abstracta de todas las páginas. |
+| **Sobrecarga de métodos** | `Cliente.EdadEn()` / `EdadEn(fecha)`, `Cliente.PuedeJugar(juego)` / `PuedeJugar(juego, fecha)`, `Reserva.SeSolapaCon(inicio, fin)` / `SeSolapaCon(otraReserva)`, `Reserva.CalcularTotal(precio)` / `CalcularTotal(precio, descuento)`, `Tarifa.AplicaA(momento)` / `AplicaA(dia, hora)`, `Horario.Cubre(inicio, fin)` / `Cubre(momento)`. |
+| **Herencia y polimorfismo** | Todas las entidades heredan de `BaseEntity`; `ToString()` usa `ObtenerDescripcion()`, que cada clase resuelve a su manera. Los servicios sobrescriben (`override`) `ValidarAsync`, `ConsultaDetallada` y `Ordenar` del servicio genérico. |
+| **Encapsulamiento** | Las reglas viven dentro de las clases (`Estacion.Liberar()` solo libera si estaba ocupada) y los controladores solo ven DTOs, nunca las entidades. |
+| **Interfaces / abstracción** | `IGenericRepository<T>`, `IUnitOfWork` y una interfaz por servicio (`IReservaService`…); las capas dependen de interfaces, no de implementaciones. |
+
 ## Base de datos (13 tablas)
 
 | Tabla | Para qué sirve |

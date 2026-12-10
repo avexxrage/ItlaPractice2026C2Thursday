@@ -85,7 +85,7 @@ public class MantenimientoService : GenericService<Mantenimiento, MantenimientoD
         else
             return;
 
-        estacion.FechaModificacion = DateTime.UtcNow;
+        estacion.MarcarModificado();
         await _unitOfWork.SaveChangesAsync();
     }
 }

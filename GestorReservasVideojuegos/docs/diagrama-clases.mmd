@@ -1,0 +1,114 @@
+classDiagram
+    direction TB
+    class BaseEntity {
+        <<abstract>>
+        +int Id
+        +DateTime FechaCreacion
+        +DateTime? FechaModificacion
+        #BaseEntity()
+        +ObtenerDescripcion()* string
+        +MarcarModificado() void
+    }
+    class Estacion {
+        +string Codigo
+        +string Nombre
+        +EstadoEstacion Estado
+        +Estacion(codigo, nombre, tipoId, zonaId)
+        +EstaOperativa() bool
+        +Ocupar() void
+        +Liberar() void
+    }
+    class Cliente {
+        +string Nombres
+        +string Apellidos
+        +string Cedula
+        +DateTime FechaNacimiento
+        +Cliente(nombres, apellidos, cedula, nacimiento)
+        +EdadEn() int
+        +EdadEn(fecha) int
+        +PuedeJugar(juego) bool
+        +PuedeJugar(juego, fecha) bool
+    }
+    class Reserva {
+        +DateTime FechaInicio
+        +DateTime FechaFin
+        +EstadoReserva Estado
+        +decimal Total
+        +Reserva(clienteId, estacionId, inicio, fin)
+        +SeSolapaCon(inicio, fin) bool
+        +SeSolapaCon(otra) bool
+        +CalcularTotal(precioHora) void
+        +CalcularTotal(precioHora, descuento) void
+    }
+    class Juego {
+        +string Titulo
+        +ClasificacionEdad Clasificacion
+        +int EdadMinima
+        +Juego(titulo, generoId, clasificacion)
+    }
+    class TipoEstacion {
+        +string Nombre
+        +decimal PrecioBaseHora
+    }
+    class Zona {
+        +string Nombre
+        +int Capacidad
+    }
+    class Tarifa {
+        +decimal PrecioHora
+        +TimeSpan HoraInicio
+        +TimeSpan HoraFin
+        +AplicaA(momento) bool
+        +AplicaA(dia, hora) bool
+    }
+    class Horario {
+        +DayOfWeek DiaSemana
+        +TimeSpan HoraApertura
+        +TimeSpan HoraCierre
+        +Cubre(inicio, fin) bool
+        +Cubre(momento) bool
+    }
+    class Membresia {
+        +string Nombre
+        +decimal PorcentajeDescuento
+        +CalcularDescuento(monto) decimal
+    }
+    class GeneroJuego { +string Nombre }
+    class EstacionJuego { +DateTime FechaInstalacion }
+    class Pago {
+        +decimal Monto
+        +MetodoPago Metodo
+    }
+    class Mantenimiento {
+        +DateTime FechaInicio
+        +DateTime FechaFin
+        +string Motivo
+        +EstaActivoEn(momento) bool
+    }
+
+    BaseEntity <|-- Estacion
+    BaseEntity <|-- Cliente
+    BaseEntity <|-- Reserva
+    BaseEntity <|-- Juego
+    BaseEntity <|-- TipoEstacion
+    BaseEntity <|-- Zona
+    BaseEntity <|-- Tarifa
+    BaseEntity <|-- Horario
+    BaseEntity <|-- Membresia
+    BaseEntity <|-- GeneroJuego
+    BaseEntity <|-- EstacionJuego
+    BaseEntity <|-- Pago
+    BaseEntity <|-- Mantenimiento
+
+    TipoEstacion "1" --> "*" Estacion
+    Zona "1" --> "*" Estacion
+    TipoEstacion "1" --> "*" Tarifa
+    GeneroJuego "1" --> "*" Juego
+    Estacion "1" --> "*" EstacionJuego
+    Juego "1" --> "*" EstacionJuego
+    Membresia "0..1" --> "*" Cliente
+    Cliente "1" --> "*" Reserva
+    Estacion "1" --> "*" Reserva
+    Juego "0..1" --> "*" Reserva
+    Reserva "1" --> "*" Pago
+    Estacion "1" --> "*" Mantenimiento

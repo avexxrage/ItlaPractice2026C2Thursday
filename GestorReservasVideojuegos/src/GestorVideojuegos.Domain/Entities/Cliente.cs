@@ -4,6 +4,18 @@ namespace GestorVideojuegos.Domain.Entities;
 
 public class Cliente : BaseEntity
 {
+    public Cliente() { }
+
+    public Cliente(string nombres, string apellidos, string cedula, DateTime fechaNacimiento)
+    {
+        Nombres = nombres;
+        Apellidos = apellidos;
+        Cedula = cedula;
+        FechaNacimiento = fechaNacimiento;
+    }
+
+    public override string ObtenerDescripcion() => $"{NombreCompleto()} ({Cedula})";
+
     public string Nombres { get; set; } = string.Empty;
     public string Apellidos { get; set; } = string.Empty;
     public string Cedula { get; set; } = string.Empty;
@@ -17,11 +29,22 @@ public class Cliente : BaseEntity
 
     public ICollection<Reserva> Reservas { get; set; } = new List<Reserva>();
 
-    /// <summary>Edad cumplida en una fecha dada (para validar la clasificación de los juegos).</summary>
+    /// <summary>Edad cumplida hoy (sobrecarga sin parámetros).</summary>
+    public int EdadEn() => EdadEn(DateTime.Today);
+
+    /// <summary>Edad cumplida en una fecha dada (sobrecarga con fecha).</summary>
     public int EdadEn(DateTime fecha)
     {
         var edad = fecha.Year - FechaNacimiento.Year;
         if (FechaNacimiento.Date > fecha.Date.AddYears(-edad)) edad--;
         return edad;
     }
+
+    /// <summary>¿Puede jugar este juego hoy?</summary>
+    public bool PuedeJugar(Juego juego) => PuedeJugar(juego, DateTime.Today);
+
+    /// <summary>¿Puede jugar este juego en esa fecha? (según la edad mínima de su clasificación)</summary>
+    public bool PuedeJugar(Juego juego, DateTime fecha) => EdadEn(fecha) >= juego.EdadMinima;
+
+    public string NombreCompleto() => $"{Nombres} {Apellidos}";
 }
