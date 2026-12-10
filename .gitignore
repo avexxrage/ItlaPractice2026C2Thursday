@@ -1,0 +1,20 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Archivos locales de otras ramas de este repositorio que quedan en la carpeta
+/frontend/
+/src/
+/tests/
+/tools/
+migracion-resultado.txt
